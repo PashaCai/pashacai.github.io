@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6efe7" />
+    <title>蔡瑞 Cai Rui — 设计与创意计算</title>
+    <meta
+      name="description"
+      content="蔡瑞的个人作品、创意计算实验与艺术设计教学档案。"
+    />
+    <link
+      rel="preload"
+      as="font"
+      href="fonts/plusjakartasans.woff2"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      href="fonts/lekton.woff2"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="icon" href="media/logo.webp" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">跳至内容</a>
+    <header id="header">
+      <div class="ticker">
+        <a href="#/contact" aria-label="项目合作与教学咨询"
+          ><div class="track" aria-hidden="true"></div
+        ></a>
+        <button
+          id="motion"
+          aria-label="暂停自动滚动"
+          title="暂停自动滚动"
+        ></button>
+      </div>
+      <div class="nav">
+        <a class="wordmark" href="#/" aria-label="蔡瑞 首页"
+          ><span class="logomark"></span>Cai Rui</a
+        >
+        <button id="menuBtn" aria-expanded="false" aria-controls="navlinks">
+          菜单
+        </button>
+        <nav id="navlinks" aria-label="主导航"></nav>
+        <a class="signature" href="#/contact" aria-label="项目合作与教学咨询"
+          >get in touch</a
+        >
+      </div>
+    </header>
+    <main id="main" tabindex="-1"></main>
+    <footer>
+      <div class="footbrand">
+        <a href="#/" class="wordmark">Cai Rui</a>
+        <p>视觉传达与创意计算</p>
+        <small class="rights">作品版权归各自作者所有。<br />未经授权，禁止下载、转载或商用。</small>
+      </div>
+      <nav aria-label="页脚" class="footnav"></nav>
+      <div class="footcontact">
+        <a href="#/contact">项目合作与教学咨询</a>
+        <a
+          href="https://github.com/PashaCai"
+          rel="noopener noreferrer"
+          target="_blank"
+          >GitHub / PashaCai</a
+        >
+      </div>
+      <button class="to-top">回到顶部 ↑</button>
+    </footer>
+    <dialog id="lightbox" aria-label="作品大图">
+      <button class="close" aria-label="关闭大图">关闭 ×</button>
+      <button class="prev" aria-label="上一张">←</button>
+      <figure>
+        <img draggable="false" alt="" />
+        <figcaption></figcaption>
+      </figure>
+      <button class="next" aria-label="下一张">→</button>
+    </dialog>
+    <i id="cursor" aria-hidden="true"></i>
+    <script src="catalog.js" defer></script>
+    <script src="github.js" defer></script>
+    <script src="app.js" defer></script>
+  </body>
+</html>
