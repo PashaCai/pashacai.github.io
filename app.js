@@ -254,7 +254,7 @@ function card(p) {
       ? "学生作品 · 蔡瑞指导"
       : p.id === "pdf-00"
         ? "2018–2022"
-        : esc(sectionFor("works", p)?.[1] || "个人作品")) +
+        : esc(p.model ? "3D 互动" : sectionFor("works", p)?.[1] || "个人作品")) +
     "</span></div></a></article>"
   );
 }
@@ -998,7 +998,7 @@ function facePage(){
 function scenePage(p) {
  const group=work.filter(x=>x.model)
  const index=group.indexOf(p)
- return `<article class="wrap scenes">
+ return `<article class="wrap scenes" data-name="${p.id}" data-type="${p.video?'film':'architecture'}">
  <div class="scenehead"><div>${trail('works',p)}<h1>${p.title} <em>${p.en}</em></h1></div>
  <nav aria-label="切换场景">${group.map((q,i)=>`<a href="${ref(q)}" ${p.id===q.id?'aria-current="page"':''}><sup>${two(i+1)}</sup>${q.title}</a>`).join('')}</nav></div>
  <section class="viewer" aria-label="互动三维模型">
@@ -1008,7 +1008,7 @@ function scenePage(p) {
  <div class="scene-story"><div>${kicker('Scene '+two(index+1)+' / 05')}<h2 class="subhead">${p.video?'场景与短片':'建筑与空间'}</h2><p class="meta">蔡瑞　/　Blender　/　Three.js${p.video?'　/　00:15':''}</p></div><div><p>${p.summary}</p><p class="scene-note">互动版保留了原场景的空间结构，部分材质与远景为网页显示做了简化。${p.video?'下方短片保留了原片的灯光与声音。':''}</p></div></div>
  ${mediaPlayer(p)}
  <div class="gallery stills">${p.images.map((_,i)=>sheet(p,i,p.title+'　/　'+two(i+1))).join('')}</div>
- <div class="scene-next">${link('#/works?group=scenes','全部场景','action')}${link(ref(group[(index+1)%5]),'下一组　'+group[(index+1)%5].title+' →','action')}</div></article>`
+ <div class="scene-next">${link('#/works?group=scenes','全部场景','action')}${link(ref(group[(index+1)%5]),'下一组　'+group[(index+1)%5].title,'action')}</div></article>`
 }
 
 function setupViewer(){

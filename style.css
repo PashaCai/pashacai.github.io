@@ -1747,9 +1747,9 @@ img, video, button[data-image], a:has(img) {
 .fp-end,.scene-next{margin-bottom:calc(var(--space)*.7)}
 .scenehead .trail{margin-bottom:12px}
 .scenehead em{font-style:normal;color:var(--dim)}
-.scenehead nav{display:flex;justify-content:space-between;gap:clamp(13px,2vw,40px)}
-.scenehead nav a{padding-bottom:7px;border-bottom:2px solid transparent;color:var(--dim)}
-.scenehead nav a:is(:hover,[aria-current]){border-color:var(--ink);color:var(--ink)}
+.scenehead nav[aria-label="切换场景"]{display:flex;justify-content:space-between;gap:clamp(13px,2vw,40px)}
+.scenehead nav[aria-label="切换场景"] a{padding-bottom:7px;border-bottom:2px solid transparent;color:var(--dim)}
+.scenehead nav[aria-label="切换场景"] a:is(:hover,[aria-current]){border-color:var(--ink);color:var(--ink)}
 .scenehead sup{margin-right:5px;font-family:var(--mono);font-size:12px}
 .viewer{background:#191917;color:var(--paper);position:relative}
 .viewport{height:clamp(365px,min(52vw,70svh),1070px);position:relative;overflow:hidden}
@@ -1757,7 +1757,15 @@ img, video, button[data-image], a:has(img) {
 .viewport canvas{touch-action:none;cursor:grab;user-select:none;-webkit-touch-callout:none}
 .viewport canvas:focus-visible{outline-offset:-5px}
 .viewport canvas:active{cursor:grabbing}
-.viewport img{object-fit:cover}
+.viewport img{object-fit:contain}
+.viewport>button{background:#201e1c}
+.scenes[data-type="architecture"] .viewport>button{background:#e2dfda}
+.scenes[data-name="house"] .viewport>button{background:#cec6bf}
+.fp-intro:has(iframe){grid-template-columns:1fr;gap:26px}
+.fp-intro:has(iframe) p{max-width:53em}
+.fp-intro iframe{display:block}
+.scene-next .action:last-child:after{content:'→'}
+.scenehead .trail{gap:8px 12px}
 .viewport>button span{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);display:flex;justify-content:center;align-items:center;gap:14px;width:max-content;max-width:95%;background:var(--paper);color:var(--ink);padding:13px 22px;box-shadow:0 5px 25px #1112;transition:background .2s}
 .viewport>button:hover span{background:#fff}
 .viewport b{font-weight:500}
@@ -1784,7 +1792,7 @@ body.expanded{overflow:hidden}
  .fp-spread p,.focusstory p,.fp-intro p,.biography p{max-width:100%}
  .focusstory img{max-height:250px;object-fit:contain}
  .fp-head>div{flex-direction:column;align-items:start}
- .scenehead nav{width:100%;max-width:500px}
+ .scenehead nav[aria-label="切换场景"]{width:100%;max-width:500px}
 }
 @media(max-width:720px){
  .shelf{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding-bottom:16px}
@@ -1795,10 +1803,10 @@ body.expanded{overflow:hidden}
  .fp-pair{gap:10px}
  .fp [data-image] span{font-size:12px}
  .fp-demo .demo-cover span{font-size:14px;white-space:nowrap}
- .fp-banner,.viewer,.scenes .film{margin-inline:calc(-1 * var(--pad));width:100vw;max-width:none}
+ .fp-banner,.viewer,.scenes .film{margin-inline:calc(-1 * var(--pad));width:calc(100% + var(--pad) + var(--pad));max-width:none}
  .fp-end,.scene-next{gap:8px}
  .fp-end a.action,.scene-next a.action{font-size:13px;margin:0;gap:6px}
- .scenehead nav{font-size:14px;gap:6px}
+ .scenehead nav[aria-label="切换场景"]{font-size:14px;gap:6px}
  .scenehead sup{font-size:10px;margin-right:3px}
  .scenehead em{font-size:.88em}
  .viewport{height:min(82vw,58svh)}
