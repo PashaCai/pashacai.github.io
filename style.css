@@ -1820,3 +1820,25 @@ body.expanded{overflow:hidden}
  .scene-shelf .sectionhead .action{margin-top:16px}
  .cv-counts{gap:6px}
 }
+
+/* N-01 — a game co-created with a student */
+.game-lead{display:grid;grid-template-columns:minmax(0, .88fr) minmax(0,1.35fr);align-items:center;gap:5vw;padding-block:clamp(45px,6vw,108px)}
+.game-lead h1{font-weight:600;font-size:clamp(62px,7vw,130px);letter-spacing:-.07em;line-height:1.08}
+.game-lead .meta{margin:18px 0 24px}
+.game-lead .bodycopy{max-width:31em;line-height:1.9}
+.game-lead .game-play{background:#241f19;color:#fff3d9;border:none;padding:13px 24px;margin-top:26px;gap:32px;font-weight:600}
+.game-play:after{color:#ffab4a}
+.game-play:hover{opacity:1;background:#423122}
+.game-lead .game-note{font-size:13px;margin-top:12px;color:var(--dim);max-width:32em}
+.game-poster{width:100%;background:#0d0c09;padding-block:clamp(34px,6.5vw,95px);cursor:zoom-in}
+.game-poster img{width:100%}
+.game-study{padding-block:calc(var(--space)*.72)}
+.case-game .gallery img{aspect-ratio:auto}
+.repoimage img[src*="/n-01/"]{object-position:left center}
+@media(max-width:900px){
+ .game-lead{grid-template-columns:minmax(0,1fr);gap:32px}
+ .game-lead .bodycopy,.game-lead .game-note{max-width:100%}
+ .game-poster{padding:0}
+ .game-study .sectionhead{display:block}
+ .game-study .sectionhead .action{margin-top:14px}
+}

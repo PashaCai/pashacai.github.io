@@ -587,8 +587,8 @@ window.catalog = [
     "title": "N-01 · An Interactive Investigation",
     "kind": "student",
     "category": "游戏设计",
-    "summary": "一款围绕数字媒体依赖展开的网页解谜游戏。玩家在虚拟桌面查阅邮件、搜集线索，最后的选择将故事引向两种结局。",
-    "credit": "学生作品 · 蔡瑞指导",
+    "summary": "当不断刷新的消息开始支配注意力，你还能分清哪些是线索吗？在这款探讨数字媒体依赖的解谜游戏里，你将以调查员的身份登录 FCA 桌面，查阅邮件、比对案件卷宗，写下你对 N-01 异常事件的调查报告。",
+    "credit": "蔡瑞与学生共同创作",
     "images": [
       "media/new-students/n-01/001.webp",
       "media/new-students/n-01/002.webp",
@@ -597,7 +597,9 @@ window.catalog = [
       "media/new-students/n-01/005.webp"
     ],
     "selectedPages": null,
-    "totalPages": null
+    "totalPages": null,
+    "playUrl": "https://elinahu.github.io/N-01/",
+    "playNote": "新窗口打开，建议使用电脑浏览器。进入游戏时会请求摄像头权限。"
   },
   {
     "id": "play-with-biosignals",

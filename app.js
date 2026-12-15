@@ -9,6 +9,12 @@ const catalog = window.catalog || [];
 const repos = window.githubProjects || [];
 const work = catalog.filter((p) => p.kind === "work");
 const students = catalog.filter((p) => p.kind === "student");
+// A shared game stays linked to its original teaching case, outside the owner's repository count.
+const collaborations = students.filter(p=>p.playUrl).map(p=>({
+  project:p, group:"web", name:p.title, role:p.credit, demo:p.playUrl,
+  description:p.summary, image:p.images[0], imageAlt:p.title
+}));
+const experiments = [...repos.slice(0,1), ...collaborations, ...repos.slice(1)];
 const main = document.querySelector("main");
 const header = document.querySelector("header");
 const nav = document.querySelector(".nav");
@@ -234,7 +240,7 @@ const arrowButton = (attribute, dir, text) =>
 function card(p) {
   const student = p.kind === "student";
   const name =
-    student && !p.credit.startsWith("学生作品") ? p.credit.split(" · ")[0] : "";
+    student && !p.playUrl && !p.credit.startsWith("学生作品") ? p.credit.split(" · ")[0] : "";
   return (
     '<article class="card reveal"><a href="' +
     ref(p) +
@@ -251,7 +257,7 @@ function card(p) {
     esc(p.category) +
     "</span><span>" +
     (student
-      ? "学生作品 · 蔡瑞指导"
+      ? (p.playUrl ? esc(p.credit) : "学生作品 · 蔡瑞指导")
       : p.id === "pdf-00"
         ? "2018–2022"
         : esc(p.model ? "3D 互动" : sectionFor("works", p)?.[1] || "个人作品")) +
@@ -273,7 +279,7 @@ function mediaPlayer(p, ambient = false) {
     : "";
 }
 function repoCard(r) {
-  const href=r.repo==="Puzzle"?"#/project/facepuzzle":"#/code/"+encodeURIComponent(r.name);
+  const href=r.project ? ref(r.project) : r.repo==="Puzzle"?"#/project/facepuzzle":"#/code/"+encodeURIComponent(r.name);
   return (
     '<article class="repo">' +
     (r.image
@@ -288,8 +294,8 @@ function repoCard(r) {
     "</h3><p>" +
     esc(r.description) +
     "</p>" +
-    link(href, "项目详情 →", "action") +
-    (r.demo?"　"+external(r.demo, "在线体验"):"") +
+    link(href, r.project?"游戏与设计过程":"项目详情 →", "action") +
+    (r.project ? "" : r.demo?"　"+external(r.demo, "在线体验"):"") +
     "</article>"
   );
 }
@@ -393,7 +399,7 @@ function home() {
     "</div></section>" +
     '<section class="section rule twocol teaching"><div>' +
     kicker("Education") +
-    '<h2 class="subhead">教学与学生作品</h2><p class="lede">A-Level 平面设计、摄影与艺术院校作品集指导。</p>' +
+    '<h2 class="subhead">教学与学生作品</h2><p class="lede">从 A-Level 平面设计与摄影到网页游戏，我和学生一起探索不同的表达方式。</p>' +
     link("#/cases", "查看学生案例", "action") +
     "</div>" +
     spotlight(spotIndex) +
@@ -405,7 +411,7 @@ function home() {
     cta()
   );
 }
-let spotIndex = 1;
+let spotIndex = Math.max(0,students.findIndex(p=>p.playUrl));
 function spotlight(i) {
   const p = students[i];
   return (
@@ -453,7 +459,7 @@ const sections = {
   ],
   cases: [
     ["alevel", "A-Level 课程", (p) => p.category.startsWith("A-Level")],
-    ["portfolio", "作品集指导", (p) => !p.category.startsWith("A-Level")],
+    ["portfolio", "作品集项目", (p) => !p.category.startsWith("A-Level")],
   ],
   code: [
     ["web","网页互动",r=>r.group==="web"],
@@ -565,7 +571,7 @@ function listing(isStudent, params) {
       isStudent ? "Teaching archive" : "Portfolio",
       isStudent ? "学生案例" : "个人作品",
       isStudent
-        ? "我指导的 A-Level 课程与艺术院校申请项目。"
+        ? "我指导的 A-Level 课程作品、艺术院校申请项目，以及和学生共同创作的游戏。"
         : "五组可旋转的三维场景、两部动画短片，以及书籍、海报、交互装置与影像。",
     ) +
     '<section class="section collection">' +
@@ -579,6 +585,7 @@ function detail(id) {
   const p = catalog.find((q) => q.id === id);
   if (!p) return missing();
   if(id==="facepuzzle")return facePage();
+  if(p.playUrl)return gameDetail(p);
   if(p.model)return scenePage(p);
   const experiment = id==="cheers" ? repos.find(r=>r.repo==='Cheers') : ["disorder", "web-installation"].includes(id)
     ? repos.find((repo) => repo.name === "Order in Disorder")
@@ -667,6 +674,7 @@ const historyRows = [
 ];
 function about(){
  const projects=[
+   ["N-01 · 网页解谜游戏","我与学生共同创作了一款以数字媒体依赖为主题的游戏。玩家在虚拟桌面查阅邮件和卷宗，梳理信息，完成调查报告。","#/project/n-01"],
    ["FacePuzzle","从纸质拼图和对照海报到可以旋转的三维面孔。我指导学生以自己和偶像的五官做拼贴，探讨容貌焦虑与自我认同。","#/project/facepuzzle"],
    ["缘德隆客家漆器「蜀作 · 髹」","为成都市成华区首批非遗工坊「缘德隆」搭建教学平台。将区级非遗代表性传承人袁德龙的 11 道髹漆工序与戗金技法整理为 12 步交互体验。用 Three.js 制作三维展柜，结合工坊参与文殊院、武侯祠修复的影像，设计五步匾额修复模拟。","#/code/"+encodeURIComponent('蜀作 · 髹')],
    ["留信 App","负责留学申请产品从信息架构、界面设计到前端实现的全过程。借助 AIGC 完成 9 个模块与 35 个主页面，涵盖院校检索、专业对比、收藏和申请提醒，交付移动端原型及后端对接文档。"],
@@ -730,12 +738,12 @@ function practice() {
 }
 function codePage(id) {
   if (!id) {
-    const { controls, visible } = collection("code", repos, current.params);
+    const { controls, visible } = collection("code", experiments, current.params);
     return (
       intro(
         "GitHub",
         "网页与代码实验",
-        "23 个公开仓库，整理为 21 个条目。11 个网页可以直接体验，相关研究和初稿收在对应项目里。",
+        "这里收录了我在 23 个公开仓库中的项目，以及和学生共同创作的《N-01》。其中 12 个作品可以在线体验。",
       ) +
       '<section class="section collection">' +
       controls +
@@ -978,6 +986,21 @@ function sheet(p,i,label){
   return `<button type="button" data-image="${i}" aria-label="放大${esc(label)}">${img(p.images[i],label)}<span>${esc(label)}<i aria-hidden="true">＋</i></span></button>`
 }
 
+function gameDetail(p){
+ const captions=['项目概念','研究与数据','游戏流程与视觉参考','低保真线框','界面设计演变']
+ return `<article class="wrap case-game">
+ <div class="game-lead"><div>${trail('cases',p)}
+ ${kicker('Interactive investigation / Web game')}
+ <h1>N-01</h1><p class="meta">${esc(p.credit)}　/　网页解谜游戏</p>
+ <p class="bodycopy">${esc(p.summary)}</p>
+ ${external(p.playUrl,'开始游戏','game-play action')}
+ <p class="game-note">${esc(p.playNote)}</p></div>
+ <button class="game-poster" data-image="0" aria-label="放大 N-01 项目概念图">${img(p.images[0],'N-01 · An Interactive Investigation',false)}</button></div>
+ <section class="rule game-study">${heading('Design process','从调研到界面','更多网页实验','#/code')}
+ <div class="gallery spreads">${p.images.slice(1).map((_,i)=>sheet(p,i+1,two(i+1)+'　/　'+captions[i+1])).join('')}</div></section>
+ <div class="fp-end">${link('#/cases','更多学生作品','action')}${external(p.playUrl,'新窗口试玩')}</div></article>`+cta()
+}
+
 function facePage(){
   const p=catalog.find(v=>v.id==='facepuzzle'),r=repos.find(x=>x.repo==='Puzzle')
   const block=(n,title,text,a,b,la,lb)=>`<section class="fp-spread rule"><div>${kicker(n)}<h2 class="subhead">${title}</h2><p>${text}</p></div><div class="fp-pair">${sheet(p,a,la)}${sheet(p,b,lb)}</div></section>`
@@ -1049,6 +1072,10 @@ function render() {
   stopReel = () => {};
   const previous = current;
   current = parseRoute();
+  if(current.page==="code" && current.id?.toLowerCase()==="n-01"){
+    history.replaceState(null,"","#/project/n-01");
+    current=parseRoute();
+  }
   if(current.page==="code"&&["facepuzzle","puzzle"].includes(current.id?.toLowerCase())){
     history.replaceState(null,"","#/project/facepuzzle");
     current=parseRoute();
