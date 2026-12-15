@@ -82,7 +82,7 @@ const service = [
   [
     "portfolio",
     "作品集指导",
-    "从研究问题出发，推进媒介实验、项目深化与作品集编排，支持海外艺术院校申请。",
+    "我指导过 50 余名本科生申请硕士、30 余名高中生申请本科，指导内容涵盖选题研究、媒介实验、项目深化与作品集编排。",
     "研究方向 / 项目发展 / 作品集",
   ],
 ];
@@ -399,7 +399,7 @@ function home() {
     "</div></section>" +
     '<section class="section rule twocol teaching"><div>' +
     kicker("Education") +
-    '<h2 class="subhead">教学与学生作品</h2><p class="lede">从 A-Level 平面设计与摄影到网页游戏，我和学生一起探索不同的表达方式。</p>' +
+    '<h2 class="subhead">教学与学生作品</h2><p class="lede">我已指导 50 余名本科生申请硕士、30 余名高中生申请本科。这里收录了他们的作品和我们共同创作的项目。</p>' +
     link("#/cases", "查看学生案例", "action") +
     "</div>" +
     spotlight(spotIndex) +
@@ -684,12 +684,16 @@ function about(){
  const section=(en,title,body)=>`<section class="section rule twocol biography"><div class="sticky">${kicker(en)}<h2 class="subhead">${title}</h2></div><div>${body}</div></section>`
  return `<div class="aboutlead"><div>${kicker("Chengdu / Design & education")}<h1>蔡瑞<br><i>Cai Rui</i></h1><p>视觉设计师、创意计算实践者与艺术教师。</p>
  <p class="bodycopy">我在成都工作。读视觉传达时，我习惯用纸张和装订安排阅读顺序。后来在伦敦艺术大学学习创意计算，我开始用声音、代码和三维空间来讲故事。如今在课堂上，我和学生一起为各自的想法选择媒介。</p>
- <div class="cv-counts"><div><b>80+</b>累计指导学生</div><div><b>150+</b>交付作品集项目</div><div><b>${students.length}</b>站内学生案例</div></div></div>${img("media/portrait.webp","蔡瑞个人肖像",false)}</div>`+
- section("Teaching","教学与课程",`<h3>三个校区的艺术课堂</h3>
+ <div class="cv-counts"><div><b>80+</b>累计指导学生</div><div><b>50+</b>本科生申请硕士</div><div><b>30+</b>高中生申请本科</div></div></div>${img("media/portrait.webp","蔡瑞个人肖像",false)}</div>`+
+ section("Teaching","教学与课程",`<h3>作品集与院校申请</h3>
+ <p>我已指导 50 余名本科生申请硕士、30 余名高中生申请本科，累计交付 150 项以上作品集项目。</p>
+ <p><strong>申请指导</strong>　我指导学生申请犹他大学、迪吉彭理工学院、香港大学、香港中文大学等院校。</p>
+ <p><strong>录取成果</strong>　学生获英国皇家艺术学院、伦敦艺术大学、爱丁堡大学、利兹大学及南安普顿大学等院校录取。一位专升本学生在我的指导下跨专业申请，3 个月内获得澳门高校设计学硕士录取。</p>
+ <h3>三个校区的艺术课堂</h3>
  <p>我独立开发并主讲成都外国语学校百草路校区、新津校区和成都市实验外国语学校温江校区的艺术选修课与社团课，也为三个校区设计 Mini Project、艺术研学和专题项目课程。</p>
  <p>在 6 天、30 小时的「AI × 艺术」课程中，我带领学生把想法做成交互艺术、游戏或个人网站原型，最后进行现场展演。</p>
- <h3>国际课程与作品集</h3><p>熟悉 A-Level 与 AP 艺术课程体系。指导的学生在 A-Level 摄影与平面设计课程中多次取得 A* 和 A，并在国内外艺术设计竞赛中获奖，包括安徒生奖。</p>
- <p>学生获英国皇家艺术学院、伦敦艺术大学、爱丁堡大学、利兹大学及南安普顿大学等院校录取。其中一位专升本学生跨专业申请，在 3 个月内取得澳门高校设计学硕士录取。</p>${link('#/cases','浏览学生作品','action')}`)+
+ <h3>国际课程与竞赛</h3><p>熟悉 A-Level 与 AP 艺术课程体系。指导的学生在 A-Level 摄影与平面设计课程中多次取得 A* 和 A，并在国内外艺术设计竞赛中获奖，包括安徒生奖。</p>
+ ${link('#/cases','浏览 '+students.length+' 个学生案例','action')}`)+
  section("Experience","工作经历",historyRows.map(([date,title,desc])=>`<div class="cv-row">${kicker(date)}<h3>${title}</h3><p>${desc}</p></div>`).join(""))+
  section("Selected projects","项目选集",projects.map(([name,desc,url])=>`<div class="cv-row"><h3>${url?link(url,name+" ↗"):esc(name)}</h3><p>${esc(desc)}</p></div>`).join("")+link("#/code","查看 GitHub 项目","action"))+
  section("Education & awards","教育与荣誉",`<div class="cv-row">${kicker("2022.09 – 2024.04")}<h3>伦敦艺术大学</h3><p>创意设计计算硕士 · Creative Computing，专业前 10%。2023 年 1 月至 3 月，个人作品《Detachment》受邀在伦敦艺术大学「感知之门」艺术展展出。</p></div>
