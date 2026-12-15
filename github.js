@@ -1,74 +1,235 @@
-window.githubProfile = {
-  login: "PashaCai",
-  url: "https://github.com/PashaCai"
-};
-
+window.githubProfile = {login:"PashaCai",url:"https://github.com/PashaCai"};
 window.githubProjects = [
   {
-    name: "蜀作 · 髹",
-    image: "https://pashacai.github.io/shu-craft-lab/assets/video/poster.jpg",
-    imageAlt: "缘德隆客家漆器互动平台收录的纪录片《大漆灵粹行》海报",
-    description: "为成都市成华区首批非遗工坊「缘德隆」搭建的客家漆器互动教学平台。亲手选胎、调色、刻线、上金，走完十二道工序，在三维展柜查看成器。跟随工坊的古建修复影像，尝试修复一块匾额。",
-    url: "https://github.com/PashaCai/shu-craft-lab",
-    demo: "https://pashacai.github.io/shu-craft-lab/",
-    language: "Three.js · WebGL 2 · 交互设计"
+    "repo": "Puzzle",
+    "name": "FacePuzzle",
+    "url": "https://github.com/PashaCai/Puzzle",
+    "demo": "https://pashacai.github.io/Puzzle/",
+    "description": "这项学生艺术实验探讨容貌焦虑与自我认同。从 20 张肖像中挑选五官，拼出一张新面孔。用笔刷修整接缝，转动三维头像，把拼贴和感想一起存进本地年鉴。",
+    "image": "media/github/facepuzzle.png",
+    "imageAlt": "Face Puzzle 手绘标题与黄色笑脸",
+    "language": "JavaScript · Canvas · MediaPipe",
+    "role": "学生艺术实验",
+    "group": "web"
   },
   {
-    name: "HELO — Discover",
-    image: "media/github/helo.webp",
-    imageAlt: "HELO 主页画布素材：白色背景中散布的彩色织物",
-    description: "在织物与纹理构成的无限画布中拖动、搜索，发现感兴趣的材质。",
-    url: "https://github.com/PashaCai/Helo",
-    demo: "https://pashacai.github.io/Helo/",
-    language: "HTML · Canvas"
+    "repo": "noise-atlas",
+    "name": "噪点图谱 · Noise Atlas",
+    "url": "https://github.com/PashaCai/noise-atlas",
+    "demo": "https://pashacai.github.io/noise-atlas/",
+    "description": "面向高中艺术课堂的十个互动实验。拖动鼠标改变粒子流向，用动作留下重影，或改写一行代码，看图形从哪里开始变化。",
+    "image": "media/github/noise-atlas.png",
+    "imageAlt": "噪点图谱展览导航，粒子流场居中，四张实验图板围绕排列",
+    "language": "JavaScript · Canvas · 生成艺术",
+    "role": "教学展览",
+    "group": "web"
   },
   {
-    name: "Sound, Felt. / 声的形状",
-    image: "media/github/sound-felt.webp",
-    imageAlt: "Sound, Felt. 项目标志：蓝色轨迹与黑色人物剪影",
-    description: "将十段原始录音的频谱与能量变化转译成钴蓝色等高线。切换声音、拖动形态或调整视距，观察听觉经验的变化。",
-    url: "https://github.com/PashaCai/NOISE-PAIN",
-    demo: "https://pashacai.github.io/NOISE-PAIN/",
-    language: "JavaScript · WebGL 2 · GLSL"
+    "repo": "shu-craft-lab",
+    "name": "蜀作 · 髹",
+    "url": "https://github.com/PashaCai/shu-craft-lab",
+    "demo": "https://pashacai.github.io/shu-craft-lab/",
+    "description": "我为成都市成华区首批非遗工坊「缘德隆」搭建了互动教学平台。跟随区级非遗代表性传承人袁德龙的工艺，从选胎、调色到刻线上金，走完十二步体验。转动三维展柜中的漆器，或参考古建修复影像为匾额补漆。",
+    "image": "https://pashacai.github.io/shu-craft-lab/assets/video/poster.jpg",
+    "imageAlt": "漆器工坊收录的纪录片《大漆灵粹行》海报",
+    "language": "Three.js · WebGL 2 · 交互设计",
+    "role": "非遗教学网站",
+    "group": "web"
   },
   {
-    name: "Order in Disorder",
-    image: "media/github/order-in-disorder.webp",
-    imageAlt: "项目 README 中的交互界面截图：黑色点阵组成旋转图案",
-    description: "用鼠标拖动并旋转点阵，观察图形如何在移动中建立新的秩序。",
-    url: "https://github.com/PashaCai/Order-in-Disorder",
-    demo: "https://pashacai.github.io/Order-in-Disorder/",
-    language: "Web · 生成艺术",
-    researchUrl: "https://github.com/PashaCai/MSc-Creative-Making-Advanced-Final-Project"
+    "repo": "Helo",
+    "name": "HELO — Discover",
+    "url": "https://github.com/PashaCai/Helo",
+    "demo": "https://pashacai.github.io/Helo/",
+    "description": "拖动画布，在散落的布样间寻找肌理。输入颜色或面料名称，画布会带你找到符合条件的织物。",
+    "image": "media/github/helo.webp",
+    "imageAlt": "HELO 主页画布素材：白色背景中散布的彩色织物",
+    "language": "HTML · Canvas · JavaScript",
+    "role": "织物探索网页",
+    "group": "web"
   },
   {
-    name: "Smoking Diary",
-    image: "media/github/smoking-diary.webp",
-    imageAlt: "Smoking Diary 起始页原始图板：黑底上排列的三十个日期",
-    description: "一份按天浏览的交互图像记录。点击主图上的热区打开对应日期，用方向键在各天之间切换。",
-    url: "https://github.com/PashaCai/SMOKING-DIARY",
-    demo: "https://pashacai.github.io/SMOKING-DIARY/",
-    language: "HTML · JavaScript"
+    "repo": "HELO--Mobile",
+    "name": "HELO · 移动端",
+    "url": "https://github.com/PashaCai/HELO--Mobile",
+    "demo": "https://pashacai.github.io/HELO--Mobile/",
+    "description": "用手机选取一张照片，按画面颜色匹配布样。把喜欢的面料收进不同的灵感板，滑动抽屉，比较纹理与搭配。",
+    "image": "media/github/helo-textile.webp",
+    "imageAlt": "HELO 移动端面料库中的蓝灰色格纹亚麻布",
+    "language": "JavaScript · 移动端原型",
+    "role": "移动端交互原型",
+    "group": "web"
   },
   {
-    name: "Whale Balance Ball",
-    description: "四人合作的交互游戏。触碰水果会改变 ESP32 电容引脚的读数，经 UDP 传入虚幻引擎，控制鲸鱼在场景中移动。",
-    url: "https://github.com/PashaCai/Final-Project---Whale-Balance-Ball",
-    demo: null,
-    language: "UE5 · ESP32 · Arduino"
+    "repo": "Cheers",
+    "name": "Cheers!",
+    "url": "https://github.com/PashaCai/Cheers",
+    "demo": "https://pashacai.github.io/Cheers/",
+    "description": "一款聚会社交原型。跟着分步教程调制饮品，给朋友组织聚会，或体验报平安流程。地图、验证与求助均使用模拟数据。",
+    "image": "media/github/cheers.webp",
+    "imageAlt": "Cheers 欢迎页，粉绿霓虹描出两只碰杯的酒杯与盾牌",
+    "language": "JavaScript · 移动端原型",
+    "role": "学生作品 · 蔡瑞指导",
+    "group": "web"
   },
   {
-    name: "蒸汽波交互场景",
-    description: "使用 Blender 和 Three.js 将石膏雕像、海面与动态天空组合成梦核场景。拖动鼠标可改变视角，滚轮控制观察距离。",
-    url: "https://github.com/PashaCai/CCI_Coding-One_Final-Work",
-    demo: null,
-    language: "Three.js · Blender"
+    "repo": "NOISE-PAIN",
+    "name": "Sound, Felt. / 声的形状",
+    "url": "https://github.com/PashaCai/NOISE-PAIN",
+    "demo": "https://pashacai.github.io/NOISE-PAIN/",
+    "description": "十段日常录音的频谱与能量变化，在屏幕上变成钴蓝色等高线。切换声音，拖动或挤压轮廓，体会同一种声音带给不同人的感受。",
+    "image": "media/github/sound-felt.webp",
+    "imageAlt": "Sound, Felt. 项目标志：蓝色轨迹与黑色人物剪影",
+    "language": "JavaScript · WebGL 2 · GLSL",
+    "role": "声音可视化",
+    "group": "web"
   },
   {
-    name: "CIFAR-10 图像分类实验",
-    description: "从灰度通道和像素分布入手，用可视化观察图像特征，再训练全连接神经网络识别 CIFAR-10 的十种类别。",
-    url: "https://github.com/PashaCai/Coding_Three_Resubmit",
-    demo: null,
-    language: "Python · TensorFlow · Matplotlib"
+    "repo": "Order-in-Disorder",
+    "name": "Order in Disorder",
+    "url": "https://github.com/PashaCai/Order-in-Disorder",
+    "demo": "https://pashacai.github.io/Order-in-Disorder/",
+    "description": "拖动并旋转两层点阵，观察莫尔纹如何在散点之间浮现。毕业创作的研究档案还收录了创作日志、论文和过程截图。",
+    "image": "media/github/order-in-disorder.webp",
+    "imageAlt": "项目 README 中的交互界面截图：黑色点阵组成旋转图案",
+    "language": "JavaScript · 生成艺术",
+    "role": "硕士毕业项目",
+    "group": "web",
+    "researchUrl": "https://github.com/PashaCai/MSc-Creative-Making-Advanced-Final-Project",
+    "extraLabel": "研究档案"
+  },
+  {
+    "repo": "SMOKING-DIARY",
+    "name": "Smoking Diary",
+    "url": "https://github.com/PashaCai/SMOKING-DIARY",
+    "demo": "https://pashacai.github.io/SMOKING-DIARY/",
+    "description": "把四月的三十天排成一张棋盘。掷骰子前进，落在哪一天，就翻开那天的照片和日记。情绪卡与停留规则让每次走过的路径都不一样。",
+    "image": "media/github/smoking-diary.webp",
+    "imageAlt": "Smoking Diary 起始页原始图板：黑底上排列的三十个日期",
+    "language": "JavaScript · Canvas · 交互叙事",
+    "role": "日记交互网页",
+    "group": "web"
+  },
+  {
+    "repo": "wanghaoyu-photography",
+    "name": "王浩宇 · 摄影地图",
+    "url": "https://github.com/PashaCai/wanghaoyu-photography",
+    "demo": "https://pashacai.github.io/wanghaoyu-photography/",
+    "description": "摄影作品由王浩宇拍摄。向下滚动，照片墙旋转收拢，一颗地球浮现出来。点击地图上的地点，按拍摄地浏览照片与中英文图注。",
+    "language": "Three.js · 摄影展示",
+    "role": "摄影作品网站 · 摄影归王浩宇",
+    "group": "web"
+  },
+  {
+    "repo": "owerwatch---highlight",
+    "name": "Play of the Game · Ultimate Gallery",
+    "url": "https://github.com/PashaCai/owerwatch---highlight",
+    "demo": "https://pashacai.github.io/owerwatch---highlight/",
+    "description": "选择《守望先锋》角色，启动中央圆环，观看对应的高光片段。网页用角色切换与动效串联影像，角色与游戏素材归原权利人。",
+    "language": "Three.js · JavaScript · 视频交互",
+    "role": "游戏影像展示",
+    "group": "web"
+  },
+  {
+    "repo": "Final-Project---Whale-Balance-Ball",
+    "name": "Whale Balance Ball",
+    "url": "https://github.com/PashaCai/Final-Project---Whale-Balance-Ball",
+    "demo": null,
+    "description": "四人合作的交互游戏。触碰水果会改变 ESP32 的电容读数，信号通过 UDP 传到虚幻引擎，控制鲸鱼在场景中移动。",
+    "language": "UE5 · ESP32 · Arduino",
+    "role": "四人团队项目",
+    "group": "spatial"
+  },
+  {
+    "repo": "CCI_Coding-One_Final-Work",
+    "name": "蒸汽波交互场景",
+    "url": "https://github.com/PashaCai/CCI_Coding-One_Final-Work",
+    "demo": null,
+    "description": "石膏像立在海面上，天空随音乐旋转，水纹让倒影偏离原形。这个三维场景将 Blender 建模与 Three.js 动态渲染结合。",
+    "language": "Three.js · Blender",
+    "role": "个人课程项目",
+    "group": "spatial"
+  },
+  {
+    "repo": "Physical-Computing-Project",
+    "name": "物理计算 · 三部分互动装置",
+    "url": "https://github.com/PashaCai/Physical-Computing-Project",
+    "demo": null,
+    "description": "装置分成三个部分，每个部分都有一份独立的 Arduino 程序。仓库按模块整理代码与依赖库，便于分别查看。",
+    "language": "Arduino · 物理计算",
+    "role": "课程期末项目",
+    "group": "spatial"
+  },
+  {
+    "repo": "Coding_Three_Resubmit",
+    "name": "CIFAR-10 图像分类实验",
+    "url": "https://github.com/PashaCai/Coding_Three_Resubmit",
+    "demo": null,
+    "description": "把彩色图像转为灰度图，观察各类图片的像素分布，再训练全连接神经网络，区分 CIFAR-10 数据集中的十个类别。",
+    "language": "Python · TensorFlow · Matplotlib",
+    "role": "课程修订稿",
+    "group": "ml",
+    "researchUrl": "https://github.com/PashaCai/Coding_Three_FinalProject",
+    "extraLabel": "课程初稿"
+  },
+  {
+    "repo": "Coding_two_Final-project",
+    "name": "图像风格转换与 GAN 实验",
+    "url": "https://github.com/PashaCai/Coding_two_Final-project",
+    "demo": null,
+    "description": "从课堂的图像风格转换练习出发，将同一方法应用到更多图片，比较转换效果和生成对抗网络的输出。",
+    "language": "Python · TensorFlow · GAN",
+    "role": "课程期末项目",
+    "group": "ml"
+  },
+  {
+    "repo": "Coding-Two-weekly-work---Lab-Work",
+    "name": "创意编程 · 四次课堂实验",
+    "url": "https://github.com/PashaCai/Coding-Two-weekly-work---Lab-Work",
+    "demo": null,
+    "description": "两次 C++ 实验探索群集运动与 Arduino 交互。两次 Python 练习分别用高斯滤波处理图像，再尝试图像风格转换。",
+    "language": "C++ · openFrameworks · Python",
+    "role": "课程练习",
+    "group": "study"
+  },
+  {
+    "repo": "Critical-Theory",
+    "name": "批判理论阅读日志",
+    "url": "https://github.com/PashaCai/Critical-Theory",
+    "demo": null,
+    "description": "按周整理批判理论课程的阅读与写作，选录第 12、13、15、16 和 18 周的五份 PDF 笔记。",
+    "language": "理论研究 · PDF",
+    "role": "课程文献与写作",
+    "group": "study"
+  },
+  {
+    "repo": "test",
+    "name": "手机摄影与艺术策展 · 课程原型",
+    "url": "https://github.com/PashaCai/test",
+    "demo": null,
+    "description": "课程总览分为手机摄影和艺术策展两条路径。前者用系列照片与小志呈现观察，后者从展览主题延伸到主视觉、导视与空间草图。",
+    "language": "React · JSX · 课程设计",
+    "role": "课程页面代码草稿",
+    "group": "study"
+  },
+  {
+    "repo": "-",
+    "name": "摄影作品分析提纲",
+    "url": "https://github.com/PashaCai/-",
+    "demo": null,
+    "description": "从光线、构图和曝光入手，再联系拍摄背景、作者经历与观看感受，为摄影作品的分析和课堂讨论提供问题清单。",
+    "language": "Markdown · 摄影教学",
+    "role": "教学文档",
+    "group": "study"
+  },
+  {
+    "repo": "pashacai.github.io",
+    "name": "蔡瑞 · 个人作品网站",
+    "url": "https://github.com/PashaCai/pashacai.github.io",
+    "demo": null,
+    "description": "这个网站是我持续更新的创作与教学档案。用 WebGL 展示可旋转的模型，将学生的调研图版与线上原型放在一起，记录作品从构想到成形的过程。",
+    "language": "HTML · CSS · JavaScript",
+    "role": "个人网站",
+    "group": "study"
   }
 ];

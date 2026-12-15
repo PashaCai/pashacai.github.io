@@ -1,5 +1,234 @@
 window.catalog = [
   {
+    "kind": "work",
+    "id": "dusk",
+    "title": "暮室",
+    "en": "At Dusk",
+    "summary": "工作室快要暗下来了。窗光落在木桌上，照亮信纸、怀表和一只没有盖好的木盒。围绕这些物件，我安排了人物与窗户的位置，试着用一束光讲述这个房间里的故事。",
+    "category": "三维动画",
+    "images": [
+      "media/scenes/dusk/cover.webp",
+      "media/scenes/dusk/letter.webp",
+      "media/scenes/dusk/portrait.webp"
+    ],
+    "video": "media/scenes/dusk/film.mp4",
+    "model": "media/scenes/dusk/scene.glb",
+    "camera": {
+      "position": [
+        -0.02226,
+        1.34782,
+        6.5006
+      ],
+      "target": [
+        0,
+        1.33,
+        0.5
+      ],
+      "fov": 26.5,
+      "aspect": 2,
+      "bounds": [
+        [
+          -6.75095,
+          -1.04838,
+          -10.49237
+        ],
+        [
+          8.1,
+          3.185,
+          6.7
+        ]
+      ],
+      "near": 0.015,
+      "far": 400,
+      "minDistance": 0.44,
+      "maxDistance": 13.5,
+      "triangles": 1231932,
+      "bytes": 4949328
+    }
+  },
+  {
+    "kind": "work",
+    "id": "rain",
+    "title": "雨街",
+    "en": "After Rain",
+    "summary": "镜头贴近雨后的路面，车身、招牌与积水在两侧展开。两只柯基走在近处，悬浮车穿过远方的楼群。熟悉的日常和想象中的街景出现在同一条街上。",
+    "category": "三维动画",
+    "images": [
+      "media/scenes/rain/cover.webp",
+      "media/scenes/rain/dogs.webp"
+    ],
+    "video": "media/scenes/rain/film.mp4",
+    "model": "media/scenes/rain/scene.glb",
+    "camera": {
+      "position": [
+        0,
+        1.12,
+        8.6
+      ],
+      "target": [
+        -1.11,
+        2.29,
+        0
+      ],
+      "fov": 40,
+      "aspect": 2.1,
+      "bounds": [
+        [
+          -35.38,
+          -0.271,
+          -103
+        ],
+        [
+          30.02,
+          54.40633,
+          18.5
+        ]
+      ],
+      "near": 0.015,
+      "far": 400,
+      "minDistance": 0.6,
+      "maxDistance": 70,
+      "triangles": 676850,
+      "bytes": 5056948
+    }
+  },
+  {
+    "kind": "work",
+    "id": "tower",
+    "title": "红塔",
+    "en": "Red Tower",
+    "summary": "沿着厂房的折角走一圈。红色塔架拉高了天际线，管线、集装箱和一排卷帘门在地面上标出这座工业建筑的尺度。",
+    "category": "建筑模型",
+    "images": [
+      "media/scenes/tower/cover.webp",
+      "media/scenes/tower/back.webp"
+    ],
+    "model": "media/scenes/tower/scene.glb",
+    "camera": {
+      "position": [
+        -45.74162,
+        25.06023,
+        74.33486
+      ],
+      "target": [
+        10.3,
+        11.86,
+        1.3
+      ],
+      "fov": 21.5,
+      "aspect": 1.5,
+      "bounds": [
+        [
+          -9.5345,
+          -0.007,
+          -11.67362
+        ],
+        [
+          37.1639,
+          25.944,
+          8.74958
+        ]
+      ],
+      "near": 0.08,
+      "far": 400,
+      "minDistance": 6,
+      "maxDistance": 170,
+      "triangles": 459192,
+      "bytes": 1991668
+    }
+  },
+  {
+    "kind": "work",
+    "id": "corridor",
+    "title": "连廊",
+    "en": "Skywalk",
+    "summary": "两处楼体之间架着一座窄窄的连廊。顺着楼梯和平台往上看，薄荷绿的车库、珊瑚色的护栏和屋顶水箱连成一座小型街区。",
+    "category": "建筑模型",
+    "images": [
+      "media/scenes/corridor/cover.webp",
+      "media/scenes/corridor/back.webp"
+    ],
+    "model": "media/scenes/corridor/scene.glb",
+    "camera": {
+      "position": [
+        29.78,
+        21.821,
+        52.07
+      ],
+      "target": [
+        0,
+        3.978,
+        -0.11
+      ],
+      "fov": 22.1,
+      "aspect": 1.777778,
+      "bounds": [
+        [
+          -14.256,
+          -0.58,
+          -8.556
+        ],
+        [
+          14.256,
+          13.556,
+          8.556
+        ]
+      ],
+      "near": 0.08,
+      "far": 400,
+      "minDistance": 3,
+      "maxDistance": 118,
+      "triangles": 425662,
+      "bytes": 1786732
+    }
+  },
+  {
+    "kind": "work",
+    "id": "house",
+    "title": "瓦舍",
+    "en": "Tile House",
+    "summary": "屋檐下摆着陶罐，门边倚着木板，院子里铺着不规整的石块。将视角转到背面，能看见圆塔与层叠瓦顶之间的距离。",
+    "category": "建筑模型",
+    "images": [
+      "media/scenes/house/cover.webp",
+      "media/scenes/house/door.webp",
+      "media/scenes/house/back.webp"
+    ],
+    "model": "media/scenes/house/scene.glb",
+    "camera": {
+      "position": [
+        -20.7593,
+        20.863,
+        49.8656
+      ],
+      "target": [
+        -1.121,
+        3.8,
+        -1.12
+      ],
+      "fov": 24.5,
+      "aspect": 1.54,
+      "bounds": [
+        [
+          -13.6519,
+          -0.9465,
+          -11.36
+        ],
+        [
+          11.12069,
+          13.01,
+          8.86
+        ]
+      ],
+      "near": 0.08,
+      "far": 400,
+      "minDistance": 3,
+      "maxDistance": 110,
+      "triangles": 1504888,
+      "bytes": 7047084
+    }
+  },
+  {
     "id": "belief",
     "title": "Weight of Belief",
     "kind": "work",
@@ -166,6 +395,227 @@ window.catalog = [
     ]
   },
   {
+    "id": "facepuzzle",
+    "title": "FacePuzzle · You Are You",
+    "kind": "student",
+    "category": "视觉传达",
+    "summary": "把眼睛、笑容和其他面部特征拆成拼图。两组海报对照明星的五官与自己的表情，最后两页让观众剪下碎片，亲手拼出喜欢的样子。",
+    "credit": "学生作品 · 蔡瑞指导",
+    "images": [
+      "media/facepuzzle/001.webp",
+      "media/facepuzzle/002.webp",
+      "media/facepuzzle/003.webp",
+      "media/facepuzzle/004.webp",
+      "media/facepuzzle/005.webp",
+      "media/facepuzzle/006.webp",
+      "media/facepuzzle/007.webp"
+    ],
+    "selectedPages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "totalPages": 7
+  },
+  {
+    "id": "mushroom-dreamland",
+    "title": "Mushroom Dreamland",
+    "kind": "student",
+    "category": "视觉传达",
+    "summary": "从菌盖、枝叶和森林生物中提炼角色轮廓，为三只玩偶设计盲盒包装、角色卡和徽章，并搭建小型森林场景拍摄成品。",
+    "credit": "学生作品 · 蔡瑞指导",
+    "images": [
+      "media/new-students/mushroom-dreamland/001.webp",
+      "media/new-students/mushroom-dreamland/004.webp",
+      "media/new-students/mushroom-dreamland/006.webp",
+      "media/new-students/mushroom-dreamland/007.webp",
+      "media/new-students/mushroom-dreamland/008.webp"
+    ],
+    "selectedPages": [
+      1,
+      4,
+      6,
+      7,
+      8
+    ],
+    "totalPages": 26
+  },
+  {
+    "id": "soybean-growth-guide",
+    "title": "Soybean Growth Guide",
+    "kind": "student",
+    "category": "书籍设计",
+    "summary": "如果大豆也要接受绩效考核，会发生什么？一本虚构的种植手册给植株配发工牌、档案袋和评分表，借植物的生长反思人的评价标准。",
+    "credit": "学生作品 · 蔡瑞指导",
+    "images": [
+      "media/new-students/soybean-growth-guide/009.webp",
+      "media/new-students/soybean-growth-guide/010.webp",
+      "media/new-students/soybean-growth-guide/012.webp",
+      "media/new-students/soybean-growth-guide/013.webp",
+      "media/new-students/soybean-growth-guide/014.webp"
+    ],
+    "selectedPages": [
+      9,
+      10,
+      12,
+      13,
+      14
+    ],
+    "totalPages": 26
+  },
+  {
+    "id": "after-scent",
+    "title": "After Scent",
+    "kind": "student",
+    "category": "书籍设计",
+    "summary": "为失去嗅觉的读者设计一本互动绘本。拉起纸条让吐司弹出，翻开纸页让玫瑰盛放，用手指的动作唤起与气味有关的记忆。",
+    "credit": "学生作品 · 蔡瑞指导",
+    "images": [
+      "media/new-students/after-scent/015.webp",
+      "media/new-students/after-scent/017.webp",
+      "media/new-students/after-scent/018.webp",
+      "media/new-students/after-scent/019.webp",
+      "media/new-students/after-scent/020.webp"
+    ],
+    "selectedPages": [
+      15,
+      17,
+      18,
+      19,
+      20
+    ],
+    "totalPages": 26
+  },
+  {
+    "id": "cheers",
+    "title": "Cheers",
+    "kind": "student",
+    "category": "交互设计",
+    "summary": "围绕女性聚会时的饮品选择、结伴和返程安全，设计一款移动应用。以深色界面和荧光色图标区分聚会邀请、守护模式与到家确认。",
+    "credit": "学生作品 · 蔡瑞指导",
+    "images": [
+      "media/new-students/cheers/021.webp",
+      "media/new-students/cheers/022.webp",
+      "media/new-students/cheers/024.webp",
+      "media/new-students/cheers/025.webp"
+    ],
+    "selectedPages": [
+      21,
+      22,
+      24,
+      25
+    ],
+    "totalPages": 26
+  },
+  {
+    "id": "westwood-nana",
+    "title": "Vivienne Westwood × NANA",
+    "kind": "student",
+    "category": "品牌策划",
+    "summary": "从格纹、朋克服饰与漫画《NANA》中的人物造型入手，研究品牌与年轻受众的关系，提出互动橱窗和快闪店联名方案。",
+    "credit": "ZihanZang · 学生作品 · 蔡瑞指导",
+    "images": [
+      "media/new-students/westwood-nana/005.webp",
+      "media/new-students/westwood-nana/006.webp",
+      "media/new-students/westwood-nana/009.webp",
+      "media/new-students/westwood-nana/012.webp",
+      "media/new-students/westwood-nana/013.webp"
+    ],
+    "selectedPages": [
+      5,
+      6,
+      9,
+      12,
+      13
+    ],
+    "totalPages": 15
+  },
+  {
+    "id": "simone-rocha",
+    "title": "Simone Rocha · The Feminine Gym Bag",
+    "kind": "student",
+    "category": "品牌策划",
+    "summary": "把 Simone Rocha 的花饰、褶裥和缎带运用到四款健身包中。设计手册展示造型研究、结构草图与发布海报。",
+    "credit": "学生作品 · 蔡瑞指导",
+    "images": [
+      "media/new-students/simone-rocha/001.webp",
+      "media/new-students/simone-rocha/009.webp",
+      "media/new-students/simone-rocha/042.webp",
+      "media/new-students/simone-rocha/043.webp",
+      "media/new-students/simone-rocha/044.webp",
+      "media/new-students/simone-rocha/045.webp"
+    ],
+    "selectedPages": [
+      1,
+      9,
+      42,
+      43,
+      44,
+      45
+    ],
+    "totalPages": 49
+  },
+  {
+    "id": "design-alchemy",
+    "title": "Design Alchemy",
+    "kind": "student",
+    "category": "游戏设计",
+    "summary": "把做模型剩下的边角料放进一座虚拟工坊。玩家可以拆解、重塑、融合或搭建材料，再对照不同实验结果，寻找废料的新用途。",
+    "credit": "学生作品 · 蔡瑞指导",
+    "images": [
+      "media/new-students/design-alchemy/001.webp",
+      "media/new-students/design-alchemy/004.webp",
+      "media/new-students/design-alchemy/005.webp",
+      "media/new-students/design-alchemy/006.webp",
+      "media/new-students/design-alchemy/008.webp"
+    ],
+    "selectedPages": [
+      1,
+      4,
+      5,
+      6,
+      8
+    ],
+    "totalPages": 8
+  },
+  {
+    "id": "n-01",
+    "title": "N-01 · An Interactive Investigation",
+    "kind": "student",
+    "category": "游戏设计",
+    "summary": "一款围绕数字媒体依赖展开的网页解谜游戏。玩家在虚拟桌面查阅邮件、搜集线索，最后的选择将故事引向两种结局。",
+    "credit": "学生作品 · 蔡瑞指导",
+    "images": [
+      "media/new-students/n-01/001.webp",
+      "media/new-students/n-01/002.webp",
+      "media/new-students/n-01/003.webp",
+      "media/new-students/n-01/004.webp",
+      "media/new-students/n-01/005.webp"
+    ],
+    "selectedPages": null,
+    "totalPages": null
+  },
+  {
+    "id": "play-with-biosignals",
+    "title": "Play with Biosignals",
+    "kind": "student",
+    "category": "交互设计",
+    "summary": "轻触水果，让屏幕里的动物棋子做出反应。ESP32 读取六路触摸信号，通过无线网络把动作传给虚幻引擎中的棋盘。",
+    "credit": "陈乙晗 · 学生作品 · 蔡瑞指导",
+    "images": [
+      "media/new-students/play-with-biosignals/001.webp",
+      "media/new-students/play-with-biosignals/002.webp",
+      "media/new-students/play-with-biosignals/004.webp",
+      "media/new-students/play-with-biosignals/005.webp"
+    ],
+    "selectedPages": null,
+    "totalPages": null
+  },
+  {
     "id": "pdf-01",
     "title": "What Is Graphic Design?",
     "kind": "student",
@@ -305,10 +755,10 @@ window.catalog = [
   },
   {
     "id": "pdf-07",
-    "title": "For Loneliness",
+    "title": "浩瀚 · Voluminousness",
     "kind": "student",
     "category": "装置研究",
-    "summary": "从调研图像、概念草图到装置形态的作品集项目。",
+    "summary": "将敦煌藻井的宝相花纹与行星环结合，制作带有镂空纹样的悬挂陶瓷装置。",
     "credit": "学生作品 · 蔡瑞指导",
     "images": [
       "media/pdf-07/001.webp",
@@ -651,10 +1101,10 @@ window.catalog = [
   },
   {
     "id": "green-wonderland",
-    "title": "Green Wonderland",
+    "title": "Chef King Competition",
     "kind": "student",
     "category": "游戏设计",
-    "summary": "以绿色地图、游戏规则和纸质物料构建的桌面游戏，按展板顺序展示研究与成果。",
+    "summary": "玩家沿地图收集食材、制作菜肴，利用手中的卡牌应对各个地点的突发事件，争夺厨王称号。",
     "credit": "学生作品 · 蔡瑞指导",
     "images": [
       "media/green-wonderland/0.webp",

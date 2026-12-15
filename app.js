@@ -2,7 +2,7 @@
 // Keep image viewing, video playback and keyboard navigation available.
 for (const type of ["contextmenu", "dragstart"]) {
   document.addEventListener(type, (event) => {
-    if (event.target.closest?.("img, video")) event.preventDefault();
+    if (event.target.closest?.("img, video, .viewer canvas")) event.preventDefault();
   }, true);
 }
 const catalog = window.catalog || [];
@@ -155,6 +155,8 @@ const cta = () =>
 // Framing is only applied to thumbnails. Full images remain available in the viewer.
 // [catalog image index, horizontal focal point, vertical focal point, magnification]
 const framing = {
+  facepuzzle:[0,50,34], "soybean-growth-guide":[0,26], cheers:[0,75],
+  "westwood-nana":[0,27], "design-alchemy":[0,28],"n-01":[0,0],"play-with-biosignals":[0,92],
   belief: [0, 40, 52],
   weaving: [8, 90, 50],
   disorder: [4, 77.6, 50],
@@ -271,23 +273,23 @@ function mediaPlayer(p, ambient = false) {
     : "";
 }
 function repoCard(r) {
+  const href=r.repo==="Puzzle"?"#/project/facepuzzle":"#/code/"+encodeURIComponent(r.name);
   return (
     '<article class="repo">' +
     (r.image
-      ? '<a class="repoimage" href="#/code/' +
-        encodeURIComponent(r.name) +
+      ? '<a class="repoimage" href="' + href +
         '">' +
         img(r.image, r.imageAlt) +
         "</a>"
       : "") +
-    kicker(r.language || "GitHub") +
+    kicker(r.role || r.language || "GitHub") +
     "<h3>" +
-    link("#/code/" + encodeURIComponent(r.name), r.name) +
+    link(href, r.name) +
     "</h3><p>" +
     esc(r.description) +
     "</p>" +
-    link("#/code/" + encodeURIComponent(r.name), "项目详情 →", "action") +
-    external(r.demo, "在线体验") +
+    link(href, "项目详情 →", "action") +
+    (r.demo?"　"+external(r.demo, "在线体验"):"") +
     "</article>"
   );
 }
@@ -311,6 +313,7 @@ function notes() {
 }
 // Each gallery entry links to the original, uncropped artwork.
 const slides = [
+  ["dusk"], ["corridor"],
   ["disorder", [4, 77.6, 50]],
   ["abnormal", [0, 51, 46]],
   ["weaving", [8, 90, 50]],
@@ -318,7 +321,7 @@ const slides = [
   ["belief", [9, 5, 50]],
   ["web-installation"],
   ["working-demo"],
-  ["ue5-game"],
+  ["rain"], ["ue5-game"],
   ["documentary"],
 ];
 function showreel() {
@@ -365,7 +368,7 @@ function home() {
     '<h1 class="hero-title"><span>Visual <br>Communication</span><span>Creative <br>Computing</span></h1>' +
     '<div class="heroaside"><p>我是蔡瑞，设计师与艺术教育者。<br>我用书籍、影像和交互装置，<br>探索图像如何从纸面走进空间。</p>' +
     '<a class="signature" aria-label="关于蔡瑞" href="#/about">about me</a></div></section>' +
-    showreel() +
+    showreel() + sceneShelf() + focusStory() +
     '<section class="section highlights">' +
     heading("Portfolio", "个人作品", "全部个人作品", "#/works") +
     cards(picks) +
@@ -384,7 +387,7 @@ function home() {
     heading("Web experiments", "网页实验", "全部 GitHub 项目", "#/code") +
     '<div class="projectlist">' +
     repos
-      .filter((r) => r.demo)
+      .filter((r) => ['noise-atlas','shu-craft-lab','Helo','NOISE-PAIN'].includes(r.repo))
       .map(repoCard)
       .join("") +
     "</div></section>" +
@@ -402,7 +405,7 @@ function home() {
     cta()
   );
 }
-let spotIndex = 5;
+let spotIndex = 1;
 function spotlight(i) {
   const p = students[i];
   return (
@@ -430,6 +433,7 @@ function spotlight(i) {
 // Stable category URLs let visitors share or revisit a filtered collection.
 const sections = {
   works: [
+    ["scenes", "三维场景", (p)=>Boolean(p.model)],
     [
       "print",
       "书籍与平面",
@@ -452,14 +456,12 @@ const sections = {
     ["portfolio", "作品集指导", (p) => !p.category.startsWith("A-Level")],
   ],
   code: [
-    ["web", "网页互动", (r) => Boolean(r.demo)],
-    [
-      "spatial",
-      "三维与硬件",
-      (r) => !r.demo && /UE5|Three\.js/.test(r.language),
-    ],
-    ["ml", "机器学习", (r) => r.language.includes("TensorFlow")],
+    ["web","网页互动",r=>r.group==="web"],
+    ["spatial","三维与硬件",r=>r.group==="spatial"],
+    ["ml","机器学习",r=>r.group==="ml"],
+    ["study","课程与档案",r=>r.group==="study"]
   ],
+
 };
 function sectionFor(page, item) {
   return sections[page].find(([, , match]) => match(item));
@@ -564,7 +566,7 @@ function listing(isStudent, params) {
       isStudent ? "学生案例" : "个人作品",
       isStudent
         ? "我指导的 A-Level 课程与艺术院校申请项目。"
-        : "从书籍与海报，到交互装置、游戏和影像。",
+        : "五组可旋转的三维场景、两部动画短片，以及书籍、海报、交互装置与影像。",
     ) +
     '<section class="section collection">' +
     controls +
@@ -576,7 +578,9 @@ function listing(isStudent, params) {
 function detail(id) {
   const p = catalog.find((q) => q.id === id);
   if (!p) return missing();
-  const experiment = ["disorder", "web-installation"].includes(id)
+  if(id==="facepuzzle")return facePage();
+  if(p.model)return scenePage(p);
+  const experiment = id==="cheers" ? repos.find(r=>r.repo==='Cheers') : ["disorder", "web-installation"].includes(id)
     ? repos.find((repo) => repo.name === "Order in Disorder")
     : null;
   const similar = catalog
@@ -622,7 +626,7 @@ function detail(id) {
         " 页</p>"
       : "") +
     '<div class="gallery' +
-    (["belief", "weaving", "disorder", "abnormal", "concept"].includes(id)
+    ((["belief", "weaving", "disorder", "abnormal", "concept"].includes(id) || p.images[0].startsWith("media/new-students/"))
       ? " spreads"
       : "") +
     '">' +
@@ -656,69 +660,33 @@ function detail(id) {
   );
 }
 const historyRows = [
-  [
-    "2025–至今",
-    "洛素国际艺术中心",
-    "教师 · 视觉传达、数字媒体、交互设计与摄影。担任成都外国语学校 A-Level 摄影课程主讲教师。",
-  ],
-  [
-    "2022–2024",
-    "伦敦艺术大学",
-    "创意设计计算硕士，专业前 10%。2023 年以《Detachment》受邀参加“感知之门”艺术展。",
-  ],
-  [
-    "2021–2022",
-    "河北大学百年校庆",
-    "视觉设计师 · 网页端宣传横幅与邀请函视觉设计。",
-  ],
-  ["2020", "河北广播电视台", "视觉设计师 · 燕赵春天艺术团标志设计。"],
-  [
-    "2019",
-    "九江市恒和通科技有限公司",
-    "兼职视觉设计师 · 品牌识别、包装与网页视觉。",
-  ],
-  [
-    "2018–2022",
-    "河北大学",
-    "视觉传达设计本科，专业前 1%，2022 届校优秀毕业生。自 2018–2019 学年起连续三学年获河北大学优秀学生奖学金二等奖，获评 2020–2021 学年校三好学生。所在调研团队获评 2019 年校暑假社会实践先进小分队。",
-  ],
+  ["2025.02 至今","洛素国际艺术中心","教学部艺术设计教师。主导 A-Level 平面设计与摄影课程建设，在成都外国语学校主讲 A-Level 摄影。教授视觉传达、数字媒体、交互设计与摄影，指导选题研究、媒介实验、作品编排与院校申请。"],
+  ["2021.08 – 2022.01","河北大学","视觉设计实习生。为百年校庆设计网页宣传横幅与邀请函。"],
+  ["2020.11 – 2020.12","河北广播电视台","视觉设计实习生。为旗下燕赵春天艺术团设计标志。"],
+  ["2019.01 – 2019.11","九江市恒和通科技有限公司","兼职视觉设计师。负责品牌标志、产品包装与网页设计。"]
 ];
-function about() {
-  return (
-    '<div class="aboutlead"><div>' +
-    kicker("About the designer") +
-    '<h1>蔡瑞<br><i>Cai Rui</i></h1><p>视觉设计师、创意计算实践者与艺术教师。</p><p class="bodycopy">我从视觉传达出发，在平面、影像、网页和交互装置之间工作。现在，我也将这些媒介带入课堂，指导学生从研究问题发展自己的作品。</p><div class="row"><strong data-count="' +
-    work.length +
-    '">' +
-    work.length +
-    '</strong> 个个人作品条目　 /　 <strong data-count="' +
-    students.length +
-    '">' +
-    students.length +
-    "</strong> 个学生案例</div></div>" +
-    img("media/portrait.webp", "蔡瑞个人肖像", false) +
-    '</div><section class="section rule twocol"><div class="sticky">' +
-    kicker("Experience") +
-    '<h2 class="subhead">经历与教育</h2></div><div>' +
-    historyRows
-      .map(
-        (r, i) =>
-          "<details " +
-          (i === 0 ? "open" : "") +
-          "><summary><small>" +
-          r[0] +
-          "</small>　" +
-          r[1] +
-          "</summary><p>" +
-          r[2] +
-          "</p></details>",
-      )
-      .join("") +
-    '</div></section><section class="section rule">' +
-    heading("Practice", "工具与媒介") +
-    '<div class="row">Adobe Creative Suite　/　Blender　/　3ds Max　/　Unreal Engine 5　/　Arduino</div><div class="row">JavaScript　/　Python　/　C++　/　AIGC　/　FNN 与 CNN 模型训练</div></section>' +
-    cta()
-  );
+function about(){
+ const projects=[
+   ["FacePuzzle","从纸质拼图和对照海报到可以旋转的三维面孔。我指导学生以自己和偶像的五官做拼贴，探讨容貌焦虑与自我认同。","#/project/facepuzzle"],
+   ["缘德隆客家漆器「蜀作 · 髹」","为成都市成华区首批非遗工坊「缘德隆」搭建教学平台。将区级非遗代表性传承人袁德龙的 11 道髹漆工序与戗金技法整理为 12 步交互体验。用 Three.js 制作三维展柜，结合工坊参与文殊院、武侯祠修复的影像，设计五步匾额修复模拟。","#/code/"+encodeURIComponent('蜀作 · 髹')],
+   ["留信 App","负责留学申请产品从信息架构、界面设计到前端实现的全过程。借助 AIGC 完成 9 个模块与 35 个主页面，涵盖院校检索、专业对比、收藏和申请提醒，交付移动端原型及后端对接文档。"],
+   ["三维场景与短片","用 Blender 搭建《暮室》《雨街》《红塔》《连廊》《瓦舍》。在两部短片里用光线和镜头带领观众看细节，在网页里则把视角交给观众。","#/works?group=scenes"],
+   ["噪点图谱 · Noise Atlas","为高中艺术课堂搭建的十个创意编程实验。学生可以改变粒子的运动方向，用身体留下重影，再修改代码观察画面如何变化。","#/code/"+encodeURIComponent("噪点图谱 · Noise Atlas")]
+ ]
+ const section=(en,title,body)=>`<section class="section rule twocol biography"><div class="sticky">${kicker(en)}<h2 class="subhead">${title}</h2></div><div>${body}</div></section>`
+ return `<div class="aboutlead"><div>${kicker("Chengdu / Design & education")}<h1>蔡瑞<br><i>Cai Rui</i></h1><p>视觉设计师、创意计算实践者与艺术教师。</p>
+ <p class="bodycopy">我在成都工作。读视觉传达时，我习惯用纸张和装订安排阅读顺序。后来在伦敦艺术大学学习创意计算，我开始用声音、代码和三维空间来讲故事。如今在课堂上，我和学生一起为各自的想法选择媒介。</p>
+ <div class="cv-counts"><div><b>80+</b>累计指导学生</div><div><b>150+</b>交付作品集项目</div><div><b>${students.length}</b>站内学生案例</div></div></div>${img("media/portrait.webp","蔡瑞个人肖像",false)}</div>`+
+ section("Teaching","教学与课程",`<h3>三个校区的艺术课堂</h3>
+ <p>我独立开发并主讲成都外国语学校百草路校区、新津校区和成都市实验外国语学校温江校区的艺术选修课与社团课，也为三个校区设计 Mini Project、艺术研学和专题项目课程。</p>
+ <p>在 6 天、30 小时的「AI × 艺术」课程中，我带领学生把想法做成交互艺术、游戏或个人网站原型，最后进行现场展演。</p>
+ <h3>国际课程与作品集</h3><p>熟悉 A-Level 与 AP 艺术课程体系。指导的学生在 A-Level 摄影与平面设计课程中多次取得 A* 和 A，并在国内外艺术设计竞赛中获奖，包括安徒生奖。</p>
+ <p>学生获英国皇家艺术学院、伦敦艺术大学、爱丁堡大学、利兹大学及南安普顿大学等院校录取。其中一位专升本学生跨专业申请，在 3 个月内取得澳门高校设计学硕士录取。</p>${link('#/cases','浏览学生作品','action')}`)+
+ section("Experience","工作经历",historyRows.map(([date,title,desc])=>`<div class="cv-row">${kicker(date)}<h3>${title}</h3><p>${desc}</p></div>`).join(""))+
+ section("Selected projects","项目选集",projects.map(([name,desc,url])=>`<div class="cv-row"><h3>${url?link(url,name+" ↗"):esc(name)}</h3><p>${esc(desc)}</p></div>`).join("")+link("#/code","查看 GitHub 项目","action"))+
+ section("Education & awards","教育与荣誉",`<div class="cv-row">${kicker("2022.09 – 2024.04")}<h3>伦敦艺术大学</h3><p>创意设计计算硕士 · Creative Computing，专业前 10%。2023 年 1 月至 3 月，个人作品《Detachment》受邀在伦敦艺术大学「感知之门」艺术展展出。</p></div>
+ <div class="cv-row">${kicker("2018.09 – 2022.06")}<h3>河北大学</h3><p>视觉传达设计本科，专业前 1%。</p><ul><li>2022 届河北大学优秀毕业生</li><li>2018–2019、2019–2020、2020–2021 学年连续三次获河北大学优秀学生奖学金二等奖</li><li>2020–2021 学年河北大学三好学生</li><li>所在川蜀调研团队获评 2019 年河北大学暑假社会实践先进小分队</li></ul></div>`)+
+ section("Tools & methods","工具与方法",`<h3>AIGC 与设计协作</h3><p>使用 ChatGPT、Codex、Claude、Gemini 与 DeepSeek，熟悉 WorkBuddy 平台。按调研、内容策划、视觉设计和前端开发组织多智能体工作流，逐步核对生成结果。</p><h3>图像、空间与代码</h3><p>Adobe 系列、Blender、3ds Max、Unreal Engine 5、TouchDesigner、Arduino、JavaScript、Python、C++，以及 FNN 与 CNN 模型训练。</p>`)+cta()
 }
 function practice() {
   return (
@@ -767,12 +735,12 @@ function codePage(id) {
       intro(
         "GitHub",
         "网页与代码实验",
-        "可在线体验的网页，以及三维场景、硬件交互与机器学习项目。",
+        "23 个公开仓库，整理为 21 个条目。11 个网页可以直接体验，相关研究和初稿收在对应项目里。",
       ) +
       '<section class="section collection">' +
       controls +
       '<div class="projectlist">' +
-      visible.map(repoCard).join("") +
+      visible.slice().sort((a,b)=>Number(!!b.image)-Number(!!a.image)).map(repoCard).join("") +
       "</div>" +
       (window.githubProfile
         ? external(
@@ -785,7 +753,7 @@ function codePage(id) {
       cta()
     );
   }
-  const r = repos.find((q) => q.name === id);
+  const r = repos.find((q) => q.name === id || q.repo===id);
   if (!r) return missing();
   return (
     '<div class="pageintro"><div>' +
@@ -797,10 +765,11 @@ function codePage(id) {
     "</p></div>" +
     '<section class="section rule" style="padding-top:38px">' +
     kicker(r.language || "GitHub") +
-    external(r.url, "查看源码") +
+    '<p class="bodycopy project-role">'+esc(r.role)+'</p>' + external(r.url, "GitHub 仓库") +
     "　 " +
     external(r.demo, "新窗口体验") +
-    (r.researchUrl ? "　 " + external(r.researchUrl, "研究项目") : "") +
+    (r.researchUrl ? "　 " + external(r.researchUrl, r.extraLabel) : "") +
+    (r.repo==="Cheers" ? '　 '+link('#/project/cheers','浏览学生设计图版','action'):'') +
     (r.demo
       ? '<div class="demo-block"><button class="demo-cover" data-demo>' +
         (r.image ? img(r.image, r.imageAlt) : "") +
@@ -995,11 +964,95 @@ function closeMenu() {
   menuBtn.setAttribute("aria-expanded", "false");
   menuBtn.textContent = "菜单";
 }
+let stopScene=()=>{};
+function sceneShelf(){
+  return `<section class="wrap scene-shelf">${heading('Spatial studies / 01–05','三维场景与动画','浏览五组模型','#/works?group=scenes')}
+  <div class="shelf">${work.filter(p=>p.model).map((p,i)=>`<a href="${ref(p)}">${img(p.images[0],p.title)}<span><b>${two(i+1)}　${p.title}</b>${p.video?"动画 · ":""}3D ↗</span></a>`).join('')}</div></section>`
+}
+
+function focusStory(){
+  return `<section class="wrap focusstory"><a href="#/project/facepuzzle">${img('media/facepuzzle/003.webp','You Are You · FacePuzzle 横幅')}</a><div>${kicker("Student project / Visual identity")}<h2 class="subhead">FacePuzzle</h2><p>把别人的笑容换到自己脸上，会更喜欢这张脸吗？从纸质拼图、海报到可以转动的三维面孔，看一组学生作品如何讨论容貌焦虑。</p>${link('#/project/facepuzzle','看海报与互动体验','action')}</div></section>`
+}
+
+function sheet(p,i,label){
+  return `<button type="button" data-image="${i}" aria-label="放大${esc(label)}">${img(p.images[i],label)}<span>${esc(label)}<i aria-hidden="true">＋</i></span></button>`
+}
+
+function facePage(){
+  const p=catalog.find(v=>v.id==='facepuzzle'),r=repos.find(x=>x.repo==='Puzzle')
+  const block=(n,title,text,a,b,la,lb)=>`<section class="fp-spread rule"><div>${kicker(n)}<h2 class="subhead">${title}</h2><p>${text}</p></div><div class="fp-pair">${sheet(p,a,la)}${sheet(p,b,lb)}</div></section>`
+  return `<article class="wrap fp">
+    <div class="fp-head">${trail('cases',p)}<h1>FacePuzzle<span> You Are You</span></h1>
+    <div><p>借一双眼睛，换一个笑容。拼出来的这张脸，哪一部分还像自己？</p><p class="meta">学生艺术实验　/　蔡瑞指导　/　视觉传达与交互设计</p></div></div>
+    <div class="fp-banner">${sheet(p,2,'You Are You　 /　横幅广告')}</div>
+    <section class="fp-intro"><div>${kicker('01 / Interactive portrait')}<h2 class="subhead">先拼一张脸</h2><p>${esc(r.description)}</p>
+    ${external(r.demo,'在新窗口体验')} ${external(r.url,'GitHub')}</div>
+    <div class="fp-demo"><button class="demo-cover" data-demo>${img(r.image,r.imageAlt)}<span>在这里体验 FacePuzzle　↗</span></button><div id="demo"></div></div></section>
+    ${block('02 / Diptych I','眼睛','左边是喜欢的明星的眼睛，右边是自己笑起来会眯成一条缝的眼睛。两张海报沿用相同的拼图轮廓，黄色和紫色互换了位置。',0,1,'Her Eyes.','My Eyes.')}
+    ${block('03 / Diptych II','笑容','借来的笑容严丝合缝地嵌进了拼图，最后被留下的却是原来的那一个。黑色和紫色两张海报把这个选择并排展示。',3,4,'I Tried Her Smile.','I Kept Mine.')}
+    ${block('04 / Paper puzzle','纸上拼图','最后是两张可以剪开重组的纸质拼图。自己的表情和明星的五官拥有相同的接口，观众可以从两组碎片中重新选择。',5,6,'My Pieces','Star Pieces')}
+    <div class="fp-end">${link('#/cases','回到学生案例','action')}${link('#/code','更多网页实验','action')}</div>
+  </article>`+cta()
+}
+
+function scenePage(p) {
+ const group=work.filter(x=>x.model)
+ const index=group.indexOf(p)
+ return `<article class="wrap scenes">
+ <div class="scenehead"><div>${trail('works',p)}<h1>${p.title} <em>${p.en}</em></h1></div>
+ <nav aria-label="切换场景">${group.map((q,i)=>`<a href="${ref(q)}" ${p.id===q.id?'aria-current="page"':''}><sup>${two(i+1)}</sup>${q.title}</a>`).join('')}</nav></div>
+ <section class="viewer" aria-label="互动三维模型">
+ <div class="viewport"><button data-load-model>${img(p.images[0],p.title+' 渲染图',false)}<span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><path d="M12 1 22 6.5V17.5L12 23 2 17.5V6.5Z M2 6.5 12 12 22 6.5M12 12V23"/></svg><b data-state aria-live="polite">查看 3D 模型</b><small>${(p.camera.bytes/1000000).toFixed(1)} MB</small></span></button></div>
+ <div class="viewerbar"><span data-hint>拖动旋转　/　滚轮或双指缩放　/　右键平移</span>
+ <div><button data-turn aria-pressed="false">自动旋转</button><button data-reset>复位</button><button data-expand>全屏</button></div></div></section>
+ <div class="scene-story"><div>${kicker('Scene '+two(index+1)+' / 05')}<h2 class="subhead">${p.video?'场景与短片':'建筑与空间'}</h2><p class="meta">蔡瑞　/　Blender　/　Three.js${p.video?'　/　00:15':''}</p></div><div><p>${p.summary}</p><p class="scene-note">互动版保留了原场景的空间结构，部分材质与远景为网页显示做了简化。${p.video?'下方短片保留了原片的灯光与声音。':''}</p></div></div>
+ ${mediaPlayer(p)}
+ <div class="gallery stills">${p.images.map((_,i)=>sheet(p,i,p.title+'　/　'+two(i+1))).join('')}</div>
+ <div class="scene-next">${link('#/works?group=scenes','全部场景','action')}${link(ref(group[(index+1)%5]),'下一组　'+group[(index+1)%5].title+' →','action')}</div></article>`
+}
+
+function setupViewer(){
+ const root=main.querySelector('.viewer')
+ if(!root)return
+ const lifetime=new AbortController(),{signal}=lifetime
+ stopScene=()=>{lifetime.abort();document.body.classList.remove('expanded')}
+ const expand=root.querySelector('[data-expand]')
+ const change=()=>{const open=!!document.fullscreenElement||root.classList.contains('expanded');expand.textContent=open?'退出全屏':'全屏'}
+ const fallback=()=>{document.body.classList.toggle('expanded',root.classList.toggle('expanded'));change()}
+ expand.onclick=async()=>{
+   if(root.classList.contains('expanded'))return fallback()
+   if(document.fullscreenElement)return document.exitFullscreen()
+   try{await root.requestFullscreen()}catch{fallback()}
+ }
+ document.addEventListener('fullscreenchange',change,{signal})
+ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&root.classList.contains('expanded'))fallback()},{signal})
+ const load=root.querySelector('[data-load-model]')
+ load.onclick=async()=>{
+   load.disabled=true
+   const state=root.querySelector('[data-state]')
+   state.textContent='正在加载模型…'
+   try{
+     const viewer=await import('./vendor/viewer.js?v=261215b')
+     if(!signal.aborted)await viewer.mount(root,work.find(v=>v.id===current.id),signal)
+   }catch(error){
+     if(signal.aborted)return
+     load.disabled=false
+     state.textContent='重试加载'
+     root.querySelector('[data-hint]').textContent=error.message==='WebGL'?'当前浏览器未开启 WebGL 2，可用下方图版浏览场景。':'加载未完成，请检查网络后重试，或浏览下方图版。'
+     console.error(error)
+   }
+ }
+}
 function render() {
+  stopScene();stopScene=()=>{};
   stopReel();
   stopReel = () => {};
   const previous = current;
   current = parseRoute();
+  if(current.page==="code"&&["facepuzzle","puzzle"].includes(current.id?.toLowerCase())){
+    history.replaceState(null,"","#/project/facepuzzle");
+    current=parseRoute();
+  }
   if (current.page === "works") {
     const legacy = current.params.get("kind");
     if (
@@ -1056,6 +1109,7 @@ function render() {
       html = missing();
   }
   main.innerHTML = html;
+  setupViewer();
   initReel();
   if (filterFocus && page === previous.page)
     main
@@ -1403,7 +1457,7 @@ document.addEventListener("click", (e) => {
   if (el.hasAttribute("data-clear")) updateFilters("category", "");
   if (el.dataset.swap) swap(+el.dataset.swap);
   if (el.hasAttribute("data-demo")) {
-    const r = repos.find((v) => v.name === current.id);
+    const r = repos.find((v) => v.name === current.id || (current.page==="project" && current.id==="facepuzzle" && v.repo==="Puzzle"));
     if (r && /^https:\/\//.test(r.demo)) {
       const frame = document.createElement("iframe");
       frame.src = r.demo;
