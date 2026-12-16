@@ -19,7 +19,7 @@ const main = document.querySelector("main");
 const header = document.querySelector("header");
 const nav = document.querySelector(".nav");
 const menuBtn = document.querySelector("#menuBtn");
-const dialog = document.querySelector("dialog");
+const dialog = document.querySelector("#lightbox");
 const esc = (value) =>
   String(value ?? "").replace(
     /[&<>"']/g,
@@ -278,27 +278,35 @@ function mediaPlayer(p, ambient = false) {
         '" type="video/mp4"></video>'
     : "";
 }
-function repoCard(r) {
-  const href=r.project ? ref(r.project) : r.repo==="Puzzle"?"#/project/facepuzzle":"#/code/"+encodeURIComponent(r.name);
-  return (
-    '<article class="repo">' +
-    (r.image
-      ? '<a class="repoimage" href="' + href +
-        '">' +
-        img(r.image, r.imageAlt) +
-        "</a>"
-      : "") +
-    kicker(r.role || r.language || "GitHub") +
-    "<h3>" +
-    link(href, r.name) +
-    "</h3><p>" +
-    esc(r.description) +
-    "</p>" +
-    link(href, r.project?"游戏与设计过程":"项目详情 →", "action") +
-    (r.project ? "" : r.demo?"　"+external(r.demo, "在线体验"):"") +
-    "</article>"
-  );
+const playable = experiments.filter(r => r.demo);
+const playKey = r => r.project?.id || r.repo;
+const playName = r => r.project ? r.name.split(" · ")[0] : r.name;
+function playButton(r, label = "站内体验", style = "play-link action") {
+  if (!r?.demo) return "";
+  const name = esc(playName(r));
+  return `<button type="button" class="${style}" data-experiment="${esc(playKey(r))}"
+    aria-haspopup="dialog" aria-label="${esc(label)} · ${name}">${esc(label)}</button>`;
 }
+function playCover(r, style = "demo-cover") {
+  const card = style === "repoimage";
+  return `<button type="button" class="${style} play-cover" data-experiment="${esc(playKey(r))}"
+    aria-haspopup="dialog" aria-label="体验 ${esc(playName(r))}">
+    ${r.image ? img(r.image, r.imageAlt || r.name) : ""}
+    <span class="play-mark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M3 2v12l11-6z"/></svg>${card ? "" : "开始体验"}</span>
+  </button>`;
+}
+function repoCard(r) {
+  const href = r.project ? ref(r.project) : r.repo === "Puzzle"
+    ? "#/project/facepuzzle" : "#/code/" + encodeURIComponent(r.name);
+  const cover = !r.image ? "" : r.demo ? playCover(r, "repoimage") :
+    '<a class="repoimage" href="' + href + '">' + img(r.image, r.imageAlt || r.name) + "</a>";
+  return `<article class="repo">
+    ${cover}${kicker(r.role || r.language || "GitHub")}
+    <h3>${link(href, r.name)}</h3><p>${esc(r.description)}</p>
+    <div class="repo-actions">${playButton(r)}${link(href, r.project ? "游戏与设计过程" : "项目详情", "action")}</div>
+  </article>`;
+}
+
 function notes() {
   return (
     '<div class="notes">' +
@@ -612,13 +620,7 @@ function detail(id) {
         (p.kind === "student" ? "学生创作 · 蔡瑞指导" : "蔡瑞 · 个人作品"),
     ) +
     "</div>" +
-    (experiment
-      ? link(
-          "#/code/" + encodeURIComponent(experiment.name),
-          "打开交互实验",
-          "action",
-        )
-      : "") +
+    (experiment ? playButton(experiment, "体验作品") : "") +
     '</div><button class="heroimage" data-image="' +
     (framing[p.id]?.[0] || 0) +
     '" aria-label="查看完整图版">' +
@@ -747,7 +749,7 @@ function codePage(id) {
       intro(
         "GitHub",
         "网页与代码实验",
-        "这里收录了我在 23 个公开仓库中的项目，以及和学生共同创作的《N-01》。其中 12 个作品可以在线体验。",
+        "这里收录了我在 23 个公开仓库中的项目，以及和学生共同创作的《N-01》。其中 12 个作品可在本站直接体验。",
       ) +
       '<section class="section collection">' +
       controls +
@@ -779,14 +781,10 @@ function codePage(id) {
     kicker(r.language || "GitHub") +
     '<p class="bodycopy project-role">'+esc(r.role)+'</p>' + external(r.url, "GitHub 仓库") +
     "　 " +
-    external(r.demo, "新窗口体验") +
+    playButton(r) +
     (r.researchUrl ? "　 " + external(r.researchUrl, r.extraLabel) : "") +
     (r.repo==="Cheers" ? '　 '+link('#/project/cheers','浏览学生设计图版','action'):'') +
-    (r.demo
-      ? '<div class="demo-block"><button class="demo-cover" data-demo>' +
-        (r.image ? img(r.image, r.imageAlt) : "") +
-        '<span>加载交互预览</span></button><div id="demo"></div></div>'
-      : "") +
+    (r.demo ? '<div class="demo-block">' + playCover(r) + "</div>" : "") +
     "</section>" +
     cta()
   );
@@ -991,18 +989,19 @@ function sheet(p,i,label){
 }
 
 function gameDetail(p){
+ const item = collaborations.find(r => r.project.id === p.id);
  const captions=['项目概念','研究与数据','游戏流程与视觉参考','低保真线框','界面设计演变']
  return `<article class="wrap case-game">
  <div class="game-lead"><div>${trail('cases',p)}
  ${kicker('Interactive investigation / Web game')}
  <h1>N-01</h1><p class="meta">${esc(p.credit)}　/　网页解谜游戏</p>
  <p class="bodycopy">${esc(p.summary)}</p>
- ${external(p.playUrl,'开始游戏','game-play action')}
+ ${playButton(item,'站内试玩','game-play action play-link')}
  <p class="game-note">${esc(p.playNote)}</p></div>
  <button class="game-poster" data-image="0" aria-label="放大 N-01 项目概念图">${img(p.images[0],'N-01 · An Interactive Investigation',false)}</button></div>
  <section class="rule game-study">${heading('Design process','从调研到界面','更多网页实验','#/code')}
  <div class="gallery spreads">${p.images.slice(1).map((_,i)=>sheet(p,i+1,two(i+1)+'　/　'+captions[i+1])).join('')}</div></section>
- <div class="fp-end">${link('#/cases','更多学生作品','action')}${external(p.playUrl,'新窗口试玩')}</div></article>`+cta()
+ <div class="fp-end">${link('#/cases','更多学生作品','action')}${playButton(item,'试玩 N-01')}</div></article>`+cta()
 }
 
 function facePage(){
@@ -1013,8 +1012,8 @@ function facePage(){
     <div><p>借一双眼睛，换一个笑容。拼出来的这张脸，哪一部分还像自己？</p><p class="meta">学生艺术实验　/　蔡瑞指导　/　视觉传达与交互设计</p></div></div>
     <div class="fp-banner">${sheet(p,2,'You Are You　 /　横幅广告')}</div>
     <section class="fp-intro"><div>${kicker('01 / Interactive portrait')}<h2 class="subhead">先拼一张脸</h2><p>${esc(r.description)}</p>
-    ${external(r.demo,'在新窗口体验')} ${external(r.url,'GitHub')}</div>
-    <div class="fp-demo"><button class="demo-cover" data-demo>${img(r.image,r.imageAlt)}<span>在这里体验 FacePuzzle　↗</span></button><div id="demo"></div></div></section>
+    ${playButton(r)} ${external(r.url,'GitHub')}</div>
+    <div class="fp-demo">${playCover(r)}</div></section>
     ${block('02 / Diptych I','眼睛','左边是喜欢的明星的眼睛，右边是自己笑起来会眯成一条缝的眼睛。两张海报沿用相同的拼图轮廓，黄色和紫色互换了位置。',0,1,'Her Eyes.','My Eyes.')}
     ${block('03 / Diptych II','笑容','借来的笑容严丝合缝地嵌进了拼图，最后被留下的却是原来的那一个。黑色和紫色两张海报把这个选择并排展示。',3,4,'I Tried Her Smile.','I Kept Mine.')}
     ${block('04 / Paper puzzle','纸上拼图','最后是两张可以剪开重组的纸质拼图。自己的表情和明星的五官拥有相同的接口，观众可以从两组碎片中重新选择。',5,6,'My Pieces','Star Pieces')}
@@ -1071,6 +1070,7 @@ function setupViewer(){
  }
 }
 function render() {
+  player.close(false);
   stopScene();stopScene=()=>{};
   stopReel();
   stopReel = () => {};
@@ -1454,6 +1454,187 @@ menuBtn.onclick = () => {
   menuBtn.setAttribute("aria-expanded", String(open));
   menuBtn.textContent = open ? "关闭" : "菜单";
 };
+// One live frame for the entire portfolio. Nothing loads until a visitor chooses a work.
+const player = (() => {
+  const modal = document.querySelector("#experience");
+  const shell = modal.querySelector(".experience-shell");
+  const stage = modal.querySelector(".experience-stage");
+  const title = modal.querySelector("#experience-title");
+  const counter = modal.querySelector("#experience-counter");
+  const expand = modal.querySelector('[data-player="expand"]');
+  const closeButton = modal.querySelector('[data-player="close"]');
+  let position = 0;
+  let timer;
+  let returnTo = null;
+
+  function resetStage() {
+    clearTimeout(timer);
+    // Removing an iframe disposes its browsing context, including its audio and streams.
+    stage.replaceChildren();
+  }
+  function permissions(item, url) {
+    const camera = ["Puzzle", "noise-atlas", "n-01"].includes(playKey(item));
+    const policy = {
+      camera, microphone: item.repo === "noise-atlas",
+      "clipboard-write": item.repo === "Cheers",
+      geolocation: false, fullscreen: true, autoplay: true,
+    };
+    return Object.entries(policy)
+      .map(([key, ok]) => key + " " + (ok ? url.origin : "'none'")).join("; ");
+  }
+
+  // Match the portfolio's media controls on same-origin pages, without changing the projects.
+  function prepareEmbed(frame, item) {
+    const doc = frame.contentDocument;
+    if (!doc?.head) return;
+    const style = doc.createElement("style");
+    style.textContent = 'a[download], [onclick="downloadSymbol()"] {display:none!important}';
+    if (item.repo === "Puzzle") {
+      style.textContent += '.archive-card > button:has(+ button) {display:none!important}';
+      for (const el of doc.querySelectorAll(".archive-footnote, dialog p")) {
+        if (el.childElementCount === 0 && el.textContent.includes("Download ")) {
+          el.textContent = el.textContent.split("Download ")[0].trim();
+        }
+      }
+    }
+    doc.head.append(style);
+    doc.querySelectorAll("video[controls]").forEach(v => v.controlsList?.add("nodownload"));
+    doc.addEventListener("contextmenu", e => {
+      if (e.target.closest?.("img, video, canvas")) e.preventDefault();
+    }, true);
+  }
+
+  function loadWork(item) {
+    resetStage();
+    const url = new URL(item.demo);
+    const game = playKey(item) === "n-01";
+    if (url.origin !== (game ? "https://elinahu.github.io" : "https://pashacai.github.io")) {
+      stage.textContent = "此作品的展示地址需要核对。";
+      return;
+    }
+    const frame = document.createElement("iframe");
+    frame.title = playName(item) + " · 互动作品";
+    frame.referrerPolicy = "no-referrer";
+    frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-presentation");
+    frame.allow = permissions(item, url);
+    const cover = document.createElement("div");
+    cover.className = "experience-wait";
+    cover.innerHTML = `<div class="wait-content" role="status">
+      <div class="wait-track"></div>
+      <p>正在加载 ${esc(playName(item))}</p>
+      ${game ? "<small>游戏约 65 MB，首次打开可能需要一点时间。</small>" : ""}
+    </div>`;
+    function ready() {
+      if (!frame.isConnected) return;
+      clearTimeout(timer);
+      cover.remove();
+    }
+    function help() {
+      if (!cover.isConnected) return;
+      cover.querySelector(".wait-content").insertAdjacentHTML("beforeend",
+        '<button type="button" data-player="reload">重新加载</button>');
+    }
+    frame.addEventListener("load", () => {
+      if (!frame.isConnected) return;
+      ready();
+      prepareEmbed(frame, item);
+    });
+    frame.addEventListener("error", () => {
+      if (!cover.isConnected) return;
+      clearTimeout(timer);
+      cover.querySelector("p").textContent = "暂时无法载入作品";
+      help();
+    }, {once:true});
+    timer = setTimeout(help, game ? 45000 : 16000);
+    frame.src = url.href;
+    stage.append(frame, cover);
+  }
+
+  function display(i) {
+    position = (i + playable.length) % playable.length;
+    const item = playable[position];
+    title.textContent = playName(item);
+    counter.textContent = two(position + 1) + " / " + two(playable.length);
+    // A neighbouring work must never start the camera-based game on its own.
+    if (playKey(item) === "n-01") {
+      resetStage();
+      stage.innerHTML = `<div class="game-gate">
+        ${img(item.image, item.imageAlt, false)}
+        <div>${kicker("N-01 / Web game")}<h3>进入调查现场</h3>
+          <p>${esc(item.project.playNote)}</p>
+          <button type="button" data-player="start">开始游戏</button>
+        </div></div>`;
+    } else {
+      loadWork(item);
+    }
+  }
+
+  function syncSize() {
+    const expanded = document.fullscreenElement === shell || modal.classList.contains("maximized");
+    expand.title = expanded ? "退出全屏" : "全屏";
+    expand.setAttribute("aria-label", expand.title);
+    expand.setAttribute("aria-pressed", String(expanded));
+    expand.querySelector("path").setAttribute("d", expanded
+      ? "M4 10h6V4m4 0v6h6m0 4h-6v6m-4 0v-6H4"
+      : "M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6");
+  }
+  async function toggleSize() {
+    if (document.fullscreenElement === shell) {
+      await document.exitFullscreen();
+    } else if (modal.classList.contains("maximized")) {
+      modal.classList.remove("maximized");
+    } else {
+      try { await shell.requestFullscreen(); }
+      catch { if (modal.open) modal.classList.add("maximized"); }
+    }
+    syncSize();
+  }
+  function close(restore = true) {
+    if (!modal.open) return;
+    if (document.fullscreenElement === shell) document.exitFullscreen().catch(() => {});
+    resetStage();
+    modal.classList.remove("maximized");
+    modal.close();
+    const target = returnTo;
+    returnTo = null;
+    if (restore && target?.isConnected) {
+      target.focus({preventScroll:true});
+      observeFilm();
+    }
+  }
+  function open(trigger) {
+    const i = playable.findIndex(r => playKey(r) === trigger.dataset.experiment);
+    if (i < 0 || modal.open) return;
+    returnTo = trigger;
+    videoObserver?.disconnect();
+    main.querySelectorAll("video, audio").forEach(media => media.pause());
+    syncSize();
+    modal.showModal();
+    display(i);
+  }
+  modal.addEventListener("cancel", event => {event.preventDefault(); close();});
+  modal.addEventListener("click", event => {
+    if (event.target === modal) {close(); return;}
+    const button = event.target.closest("button[data-player]");
+    if (!button) return;
+    switch (button.dataset.player) {
+      case "previous": display(position - 1); break;
+      case "next": display(position + 1); break;
+      case "reload":
+        if (stage.querySelector("iframe")) loadWork(playable[position]);
+        else display(position);
+        break;
+      case "start": closeButton.focus({preventScroll:true}); loadWork(playable[position]); break;
+      case "expand": toggleSize(); break;
+      case "close": close(); break;
+    }
+  });
+  document.addEventListener("fullscreenchange", syncSize);
+  window.addEventListener("pagehide", () => close(false));
+  return { open, close };
+})();
+
+
 document.addEventListener("click", (e) => {
   const el = e.target.closest("button,a");
 
@@ -1487,21 +1668,9 @@ document.addEventListener("click", (e) => {
     document.getElementById("s-" + el.dataset.scroll)?.scrollIntoView();
   if (el.hasAttribute("data-clear")) updateFilters("category", "");
   if (el.dataset.swap) swap(+el.dataset.swap);
-  if (el.hasAttribute("data-demo")) {
-    const r = repos.find((v) => v.name === current.id || (current.page==="project" && current.id==="facepuzzle" && v.repo==="Puzzle"));
-    if (r && /^https:\/\//.test(r.demo)) {
-      const frame = document.createElement("iframe");
-      frame.src = r.demo;
-      frame.title = r.name + " 网页预览";
-      frame.loading = "lazy";
-      frame.allowFullscreen = true;
-      frame.sandbox =
-        "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-presentation";
-      frame.style.cssText =
-        "width:100%;height:min(75vh,760px);border:0;background:white";
-      document.querySelector("#demo").append(frame);
-      el.remove();
-    }
+  if (el.hasAttribute("data-experiment")) {
+    player.open(el);
+    return;
   }
   if (el.hasAttribute("data-back")) {
     readForm(el.form);
@@ -1638,7 +1807,7 @@ window.addEventListener(
     const y = Math.max(0, scrollY);
     const delta = y - lastY;
     lastY = y;
-    if (nav.classList.contains("open") || dialog.open) return;
+    if (nav.classList.contains("open") || dialog.open || document.querySelector("#experience").open) return;
     scrollDistance =
       Math.sign(delta) === Math.sign(scrollDistance)
         ? scrollDistance + delta

@@ -599,7 +599,7 @@ window.catalog = [
     "selectedPages": null,
     "totalPages": null,
     "playUrl": "https://elinahu.github.io/N-01/",
-    "playNote": "新窗口打开，建议使用电脑浏览器。进入游戏时会请求摄像头权限。"
+    "playNote": "游戏约 65 MB，建议使用电脑浏览器。进入调查系统时会请求摄像头权限。"
   },
   {
     "id": "play-with-biosignals",

@@ -24,7 +24,7 @@
       crossorigin
     />
     <link rel="icon" href="media/logo.webp" />
-    <link rel="stylesheet" href="style.css?v=261215n1" />
+    <link rel="stylesheet" href="style.css?v=261216embed" />
   </head>
   <body>
     <a class="skip" href="#main">跳至内容</a>
@@ -80,9 +80,38 @@
       </figure>
       <button class="next" aria-label="下一张">→</button>
     </dialog>
+    <dialog id="experience" aria-labelledby="experience-title">
+      <div class="experience-shell">
+        <div class="experience-bar">
+          <div class="experience-browse">
+            <button type="button" data-player="previous" aria-label="上一个作品" title="上一个作品">
+              <svg viewBox="0 0 24 24"><path d="M11 5l-7 7 7 7M4 12h16"/></svg>
+            </button>
+            <span id="experience-counter"></span>
+            <button type="button" data-player="next" aria-label="下一个作品" title="下一个作品">
+              <svg viewBox="0 0 24 24"><path d="M13 5l7 7-7 7M20 12H4"/></svg>
+            </button>
+          </div>
+          <h2 id="experience-title" aria-live="polite"></h2>
+          <div class="experience-actions">
+            <button type="button" data-player="reload" aria-label="重新加载作品" title="重新加载作品">
+              <svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2.3 6.7"/></svg>
+            </button>
+            <button type="button" data-player="expand" aria-label="全屏" title="全屏" aria-pressed="false">
+              <svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
+            </button>
+            <button type="button" data-player="close" aria-label="关闭体验" title="关闭体验" autofocus>
+              <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg>
+              <span>关闭</span>
+            </button>
+          </div>
+        </div>
+        <div class="experience-stage"></div>
+      </div>
+    </dialog>
     <i id="cursor" aria-hidden="true"></i>
-    <script src="catalog.js?v=261215n1" defer></script>
+    <script src="catalog.js?v=261216embed" defer></script>
     <script src="github.js?v=261215b" defer></script>
-    <script src="app.js?v=261215offers" defer></script>
+    <script src="app.js?v=261216embed" defer></script>
   </body>
 </html>
