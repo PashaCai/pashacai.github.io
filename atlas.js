@@ -26,12 +26,15 @@ window.workAtlas = (() => {
     const field=root.querySelector('.atlas-field'), tiles=root.querySelector('.atlas-tiles');
     const canvas=root.querySelector('canvas'), ctx=canvas.getContext('2d');
     if (!ctx || !items.length) return;
+    // The line layer can extend under the masthead. Keep tiles and hit testing in the field.
+    root.prepend(canvas);
+    const masthead=document.querySelector('header');
     const label=root.querySelector('.atlas-label'), count=root.querySelector('output');
     const expand=root.querySelector('[data-atlas="expand"]');
     const hint=root.querySelector('#atlas-help span');
     const ac=new AbortController();
     const on=(obj,event,cb,opts={})=>obj.addEventListener(event,cb,{...opts,signal:ac.signal});
-    let width,height,dx,dy,cols,rows,stride, pool=[],visible=true;
+    let width,height,rise,dx,dy,cols,rows,stride, pool=[],visible=true;
     let x=state.x,y=state.y, goal=null,drag=null,hover=null,selected=null,previous=null;
     let last=0, raf=0, vx=0,vy=0, suppress=false, pointer=null, pulse=0;
     const trail=[];
@@ -51,12 +54,21 @@ window.workAtlas = (() => {
     function request(){
       if (!raf && visible) raf=requestAnimationFrame(draw);
     }
+    function shadeHeader(){
+      const paper=clamp(window.scrollY/36,0,1);
+      masthead.classList.toggle('atlas-top',paper<1 && !full());
+      if(paper<1) masthead.style.setProperty('--paper-cover',(paper*100)+'%');
+    }
+    on(window,'scroll',shadeHeader,{passive:true});
     function resize() {
       width=field.clientWidth; height=field.clientHeight;
       if (!width||!height) return;
       const ratio=Math.min(window.devicePixelRatio||1,2);
-      canvas.width=width*ratio; canvas.height=height*ratio;
-      ctx.setTransform(ratio,0,0,ratio,0,0);
+      rise=canvas.clientHeight-height;
+      canvas.width=Math.round(width*ratio); canvas.height=Math.round((height+rise)*ratio);
+      const scaleY=canvas.height/(height+rise);
+      ctx.setTransform(canvas.width/width,0,0,scaleY,0,rise*scaleY);
+      shadeHeader();
       dx=Math.max(Math.min(285,width*.82),Math.min(width/3.16,height*.69),width/4.2);
       dy=dx*(width<700 ? .68 : .63);
       cols=Math.ceil(width*.82/dx+.55);
@@ -69,12 +81,18 @@ window.workAtlas = (() => {
       const z=(1+.14*Math.tanh(ry))/Math.sqrt(1+.29*rx*rx+.255*ry*ry);
       const t=height>width ? .99 : .91;
       const ky=(1+.066*Math.tanh(ry))/Math.sqrt(1+.185*rx*rx+.44*ry*ry);
-      return { x:width*.5+u*dx*z, y:height*.47+v*dy*ky*t };
+      // Ease past the original horizon so the top rows stay separated behind the logo.
+      const beyond=rise>0 ? Math.max(0,-ry-1.05) : 0;
+      const lift=height*.23*beyond*beyond/(1+beyond);
+      return { x:width*.5+u*dx*z, y:height*.47+v*dy*ky*t-lift };
     }
     function grid() {
-      ctx.clearRect(0,0,width,height);
+      ctx.clearRect(0,-rise,width,height+rise);
       ctx.beginPath();
-      const sx=Math.floor(x)-cols,ex=Math.floor(x)+cols+1, sy=Math.floor(y)-rows,ey=Math.floor(y)+rows+1;
+      const halfSpan=rise ? Math.ceil(width*1.25/dx+.6) : cols;
+      const above=rise ? Math.ceil((height+2.4*rise)/dy) : rows;
+      const sx=Math.floor(x)-halfSpan,ex=Math.floor(x)+halfSpan+1;
+      const sy=Math.floor(y)-above,ey=Math.floor(y)+rows+1;
       function line(horizontal,from,end,at) {
         for(let i=from;i<=end+.01;i+=.125){
           const p=horizontal?project(i-x,at-y):project(at-x,i-y);
@@ -279,10 +297,12 @@ window.workAtlas = (() => {
     });
     root.hidden=false;state.last=null;
     showPool(state.kind,false);resize();
-    observer.observe(field);visibility.observe(root);
+    observer.observe(field);observer.observe(masthead);visibility.observe(root);
     return ()=>{
       if(!state.last){state.x=x;state.y=y;}
       if(full())toggle();
+      masthead.classList.remove('atlas-top');
+      masthead.style.removeProperty('--paper-cover');
       ac.abort();observer.disconnect();visibility.disconnect();cancelAnimationFrame(raf);
     };
   }

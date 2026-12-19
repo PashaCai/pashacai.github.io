@@ -2047,6 +2047,7 @@ body.expanded{overflow:hidden}
 /* Project atlas */
 .atlas {
   --atlas-accent: #a23c19;
+  --rise: var(--nav);
   position: relative;
   height: max(490px, calc(100svh - var(--nav) - var(--bar)));
   background: var(--paper);
@@ -2057,9 +2058,13 @@ body.expanded{overflow:hidden}
   -webkit-user-select:none;
   --edge:var(--pad);
 }
-.atlas-full { position:fixed; inset:0; z-index:30; height:100dvh; }
+.atlas:not(.atlas-full) { overflow:visible; }
+header.atlas-top:not(:has(.nav.open)) {
+  background:color-mix(in srgb, var(--paper) var(--paper-cover,0%), transparent);
+}
+.atlas-full { --rise:0px; position:fixed; inset:0; z-index:30; height:100dvh; }
 html:has(.atlas-full),body:has(.atlas-full) {overflow:hidden}
-.atlas-field, .atlas-field canvas, .atlas-tiles {
+.atlas-field, .atlas-tiles {
   position:absolute; inset:0; width:100%; height:100%;
 }
 .atlas-field {
@@ -2067,7 +2072,15 @@ html:has(.atlas-full),body:has(.atlas-full) {overflow:hidden}
   mask-image:linear-gradient(to bottom,transparent 4%, #0001 8%, black 17%,black 76%,#0001 88%,transparent 95%);
 }
 .atlas-full .atlas-field { touch-action:none; }
-.atlas-field canvas { pointer-events:none; }
+.atlas > canvas {
+  position:absolute;
+  inset:calc(-1 * var(--rise)) 0 auto;
+  width:100%;
+  height:calc(100% + var(--rise));
+  pointer-events:none;
+  mask-image:linear-gradient(transparent, #000a var(--rise), black calc(var(--rise) + 16%), black 76%, transparent 96%);
+}
+.atlas-full > canvas { mask-image:linear-gradient(transparent,black 18%,black 76%,transparent 96%); }
 .atlas-tiles { clip-path:inset(7% 0 9%); }
 .atlas-field.moving, .atlas-field.moving * {cursor:grabbing;}
 .atlas-tile {
