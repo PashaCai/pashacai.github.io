@@ -377,7 +377,6 @@ function atlasMarkup() {
       <div class="atlas-tiles"></div>
     </div>
     <div class="atlas-head">
-      <h2><svg class="sun" aria-hidden="true" viewBox="0 0 32 32">${Array.from({length:12},(_,i)=>'<path transform="rotate('+(i*30)+' 16 16)" d="M16 1v10"/>').join("")}</svg>作品漫游</h2>
       <div class="atlas-tabs" role="group" aria-label="选择漫游作品">
         ${[["all","全部",catalog.length],["work","个人",work.length],["student","学生",students.length]].map(([kind,name,n])=>`<button type="button" data-pool="${kind}" aria-pressed="${kind==="all"}">${name}<sup>${n}</sup></button>`).join("")}
       </div>

@@ -2109,10 +2109,9 @@ html:has(.atlas-full),body:has(.atlas-full) {overflow:hidden}
   transition: background .18s, color .18s;
 }
 .atlas svg { width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round; }
-.atlas-head h2 { display:flex;align-items:center;gap:12px;font:500 19px/1.25 var(--sans); letter-spacing:.03em; }
-.atlas .sun { width:27px; height:27px; color:var(--atlas-accent);stroke-width:2.9;stroke-linecap:butt; }
 .atlas-tabs, .atlas-steps, .atlas-tools {display:flex;align-items:center; gap:5px}
-.atlas-tabs {gap:clamp(18px,2.6vw,50px);}
+.atlas-tabs {grid-column:2; grid-row:1; gap:clamp(18px,2.6vw,50px);}
+.atlas-tools {grid-column:-2/-1;grid-row:1;}
 .atlas-tabs button {
   border-radius:0;font:500 14px/1.45 var(--sans); color:#cfcdc2;position:relative;
 }
@@ -2137,10 +2136,10 @@ body:has(.atlas:hover) #cursor {visibility:hidden}
 @media(max-width:760px) {
  .atlas-head,.atlas-foot {grid-template-columns:minmax(0,1fr) auto;gap:6px;}
  .atlas-head {top:12px;}
- .atlas-head h2 {font-size:16px;gap:8px;}
- .atlas .sun {width:22px;height:22px;}
- .atlas-head .atlas-tabs {grid-row:2;grid-column:1/-1;justify-self:center;gap:28px;}
+ .atlas-head .atlas-tabs {grid-row:1;grid-column:1;justify-self:start;gap:clamp(10px,4.2vw,28px);}
  .atlas-tabs button {font-size:13px;}
+ .atlas-tools {gap:0;}
+ .atlas-tools button {min-width:38px;}
  .atlas-tabs sup {font-size:11px;}
  .atlas-foot {bottom:18px;gap:10px;}
  .atlas-steps output {display:none}
@@ -2149,7 +2148,7 @@ body:has(.atlas:hover) #cursor {visibility:hidden}
  #atlas-help {grid-row:2;grid-column:1/-1;font-size:11px;gap:5px;}
  #atlas-help svg {width:15px;height:15px;}
  .atlas-tiles {clip-path:inset(11% 0 12%);}
- .atlas-field {mask-image:linear-gradient(transparent 5%,#0001 13%,black 24%,black 74%,#0001 86%,transparent 100%);}
+ .atlas-field {mask-image:linear-gradient(transparent 3%,#0001 8%,black 20%,black 74%,#0001 86%,transparent 100%);}
 }
 @media(max-height:510px) {
  .atlas-head,.atlas-foot{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);}
