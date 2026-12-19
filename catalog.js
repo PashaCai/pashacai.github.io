@@ -395,6 +395,102 @@ window.catalog = [
     ]
   },
   {
+    "id": "ocean-oasis",
+    "title": "海洋绿洲 · The Oasis Amid the Ocean",
+    "kind": "student",
+    "category": "三维设计",
+    "summary": "海面浮着垃圾，一艘小船却载着一片绿洲。刘家睿从一次海边旅行中的观察出发，反复推敲载具造型，在虚幻引擎 5 中搭建水下场景。透过浑浊的海水仰望小船，观众会看到这片绿洲之外的代价。",
+    "credit": "刘家睿 · 学生作品 · 蔡瑞指导",
+    "images": [
+      "media/new-students/ocean-oasis/001.webp",
+      "media/new-students/ocean-oasis/002.webp",
+      "media/new-students/ocean-oasis/003.webp",
+      "media/new-students/ocean-oasis/004.webp"
+    ],
+    "selectedPages": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "totalPages": 4,
+    "captions": [
+      "海底场景与项目概念",
+      "灵感来源与环境设想",
+      "载具造型的三次演变",
+      "建模、材质与引擎测试"
+    ]
+  },
+  {
+    "id": "order-and-irrationality",
+    "title": "秩序与非理性 · Order and Irrationality",
+    "kind": "student",
+    "category": "影像装置",
+    "summary": "同一个行为，换到美术馆、拍卖场或法庭里，人们会怎样判断？学生将三个案例剪成影像，投射在层层悬挂的透明图像上。随着观看位置改变，画面彼此遮挡，观众也要重新判断自己看到了什么。",
+    "credit": "学生作品 · 蔡瑞指导",
+    "images": [
+      "media/new-students/order-and-irrationality/001.webp",
+      "media/new-students/order-and-irrationality/002.webp",
+      "media/new-students/order-and-irrationality/003.webp",
+      "media/new-students/order-and-irrationality/004.webp",
+      "media/new-students/order-and-irrationality/005.webp"
+    ],
+    "selectedPages": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "totalPages": 5,
+    "captions": [
+      "装置现场与创作缘起",
+      "行为艺术、市场与司法案例",
+      "创作计划与视觉实验",
+      "影像分镜与装置搭建",
+      "投影与装置现场测试"
+    ]
+  },
+  {
+    "id": "sacrifice",
+    "title": "献祭 · Sacrifice",
+    "kind": "student",
+    "category": "三维设计",
+    "summary": "熔岩环绕着祭坛，四个角色围在中央，巨大的鸟喙从岩壁上方探出。学生用角、翅膀和独眼区分角色，在 Maya 中搭建场景，再用 Substance Painter 绘制材质，逐步完成这组低多边形角色与环境设计。",
+    "credit": "学生作品 · 蔡瑞指导",
+    "images": [
+      "media/new-students/sacrifice/001.webp",
+      "media/new-students/sacrifice/002.webp",
+      "media/new-students/sacrifice/003.webp",
+      "media/new-students/sacrifice/004.webp",
+      "media/new-students/sacrifice/005.webp",
+      "media/new-students/sacrifice/006.webp",
+      "media/new-students/sacrifice/007.webp",
+      "media/new-students/sacrifice/008.webp"
+    ],
+    "selectedPages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "totalPages": 8,
+    "captions": [
+      "祭坛场景与角色群像",
+      "故事背景与镜头构图",
+      "角色设定与关系",
+      "造型与场景参考",
+      "角色模型的四次迭代",
+      "主角与飞行角色的材质",
+      "配角造型与贴图",
+      "祭坛建模与场景渲染"
+    ]
+  },
+  {
     "id": "facepuzzle",
     "title": "FacePuzzle · You Are You",
     "kind": "student",
@@ -1085,12 +1181,13 @@ window.catalog = [
     "title": "Sanctuary & Cage",
     "kind": "student",
     "category": "实验影像",
-    "summary": "通过实验影像探索庇护与囚笼间的关系，选页呈现影像及创作过程。",
+    "summary": "幻想何时是庇护，何时又成为牢笼？学生将现实崩塌、幻想升起和幻象消退拍成三段实验影像。展览中，观众在暗室里翻阅折页，投影落在纸面上，书页与影像共同讲述这段经历。",
     "credit": "学生作品 · 蔡瑞指导",
     "images": [
       "media/pdf-22/001.webp",
       "media/pdf-22/002.webp",
       "media/pdf-22/003.webp",
+      "media/pdf-22/004.webp",
       "media/pdf-22/005.webp"
     ],
     "totalPages": 5,
@@ -1098,7 +1195,15 @@ window.catalog = [
       1,
       2,
       3,
+      4,
       5
+    ],
+    "captions": [
+      "实验影像与空间概念",
+      "童话、电影与个人经验",
+      "视觉符号与叙事分镜",
+      "选址、拍摄、剪辑与折页设计",
+      "展陈草图与现场效果"
     ]
   },
   {

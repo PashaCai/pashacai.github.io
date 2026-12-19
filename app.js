@@ -161,6 +161,8 @@ const cta = () =>
 // Framing is only applied to thumbnails. Full images remain available in the viewer.
 // [catalog image index, horizontal focal point, vertical focal point, magnification]
 const framing = {
+  "ocean-oasis": [0, 45, 47, 1.92], "order-and-irrationality": [4, 42, 100, 1.16],
+  sacrifice: [0, 50, 47, 1.9],
   facepuzzle:[0,50,34], "soybean-growth-guide":[0,26], cheers:[0,75],
   "westwood-nana":[0,27], "design-alchemy":[0,28],"n-01":[0,0],"play-with-biosignals":[0,92],
   belief: [0, 40, 52],
@@ -367,6 +369,35 @@ function showreel() {
     "</div></div></section>"
   );
 }
+function atlasMarkup() {
+  const icon = d => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + d + '"/></svg>';
+  return `<section class="atlas" aria-label="作品漫游" hidden>
+    <div class="atlas-field" tabindex="0" role="group" aria-label="方向键移动，回车打开作品" aria-describedby="atlas-help">
+      <canvas aria-hidden="true"></canvas>
+      <div class="atlas-tiles"></div>
+    </div>
+    <div class="atlas-head">
+      <h2><svg class="sun" aria-hidden="true" viewBox="0 0 32 32">${Array.from({length:12},(_,i)=>'<path transform="rotate('+(i*30)+' 16 16)" d="M16 1v10"/>').join("")}</svg>作品漫游</h2>
+      <div class="atlas-tabs" role="group" aria-label="选择漫游作品">
+        ${[["all","全部",catalog.length],["work","个人",work.length],["student","学生",students.length]].map(([kind,name,n])=>`<button type="button" data-pool="${kind}" aria-pressed="${kind==="all"}">${name}<sup>${n}</sup></button>`).join("")}
+      </div>
+      <div class="atlas-tools">
+        <button type="button" data-atlas="reset" aria-label="回到起点" title="回到起点">${icon('M12 2v5m0 10v5M2 12h5m10 0h5M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0Z')}</button>
+        <button type="button" data-atlas="expand" aria-pressed="false" title="全屏漫游" aria-label="全屏漫游">${icon('M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6')}</button>
+      </div>
+    </div>
+    <div class="atlas-foot">
+      <a class="atlas-label" href="#/works"><small></small><span><b></b> ↗</span></a>
+      <div id="atlas-help">${icon('M12 2v20M2 12h20M9 5l3-3 3 3m4 4 3 3-3 3m-4 4-3 3-3-3m-4-4-3-3 3-3')}<span>拖动探索，点击查看</span></div>
+      <div class="atlas-steps">
+        <output aria-live="off"></output>
+        <button type="button" data-atlas="prev" aria-label="漫游上一件">${icon('M20 12H4m6-6-6 6 6 6')}</button>
+        <button type="button" data-atlas="next" aria-label="漫游下一件">${icon('M4 12h16m-6-6 6 6-6 6')}</button>
+      </div>
+    </div>
+  </section>`;
+}
+
 function home() {
   const film = work.find((p) => p.id === "web-installation");
   const picks = [
@@ -378,6 +409,7 @@ function home() {
     "documentary",
   ].map((id) => work.find((p) => p.id === id));
   return (
+    atlasMarkup() +
     '<section class="hero">' +
     '<h1 class="hero-title"><span>Visual <br>Communication</span><span>Creative <br>Computing</span></h1>' +
     '<div class="heroaside"><p>我是蔡瑞，设计师与艺术教育者。<br>我用书籍、影像和交互装置，<br>探索图像如何从纸面走进空间。</p>' +
@@ -628,14 +660,14 @@ function detail(id) {
     '</button></div><section class="section rule" style="padding-top:35px">' +
     mediaPlayer(p) +
     (p.totalPages
-      ? '<p class="meta" style="margin:0 0 20px">作品集选页 · ' +
+      ? '<p class="meta" style="margin:0 0 20px">' + (p.captions ? '项目图版 · ' : '作品集选页 · ') +
         p.images.length +
         " / " +
         p.totalPages +
         " 页</p>"
       : "") +
     '<div class="gallery' +
-    ((["belief", "weaving", "disorder", "abnormal", "concept"].includes(id) || p.images[0].startsWith("media/new-students/"))
+    (p.captions ? " spreads boards" : (["belief", "weaving", "disorder", "abnormal", "concept"].includes(id) || p.images[0].startsWith("media/new-students/"))
       ? " spreads"
       : "") +
     '">' +
@@ -646,9 +678,9 @@ function detail(id) {
           i +
           '" aria-label="放大第 ' +
           (i + 1) +
-          ' 张图">' +
-          img(src, p.title + " · " + (i + 1)) +
-          "<span>" +
+          ' 张图' + (p.captions ? ' · ' + esc(p.captions[i]) : '') + '">' +
+          img(src, p.title + " · " + (p.captions?.[i] || i + 1)) +
+          "<span>" + (p.captions ? '<strong>' + esc(p.captions[i]) + '</strong>' : '') +
           (p.selectedPages
             ? "原稿第 " + p.selectedPages[i] + " 页"
             : two(i + 1) + " / " + two(p.images.length)) +
@@ -1069,7 +1101,9 @@ function setupViewer(){
    }
  }
 }
+let stopAtlas;
 function render() {
+  stopAtlas?.();
   player.close(false);
   stopScene();stopScene=()=>{};
   stopReel();
@@ -1139,7 +1173,11 @@ function render() {
     default:
       html = missing();
   }
+  if (page==="project" && window.workAtlas?.fromAtlas(location.hash)) {
+    html='<a class="atlas-back" href="#/">← 返回作品漫游</a>'+html;
+  }
   main.innerHTML = html;
+  stopAtlas = window.workAtlas?.mount(main.querySelector(".atlas"), catalog, () => paused || reduced.matches);
   setupViewer();
   initReel();
   if (filterFocus && page === previous.page)
@@ -1222,15 +1260,15 @@ function showImg(index) {
     (main.querySelector("h1")?.textContent || "作品") +
     " · " +
     (lightIndex + 1);
-  const page = catalog.find((p) => p.id === current.id)?.selectedPages?.[
-    lightIndex
-  ];
+  const selected = catalog.find(p => p.id === current.id);
+  const page = selected?.selectedPages?.[lightIndex];
+  const caption = selected?.captions?.[lightIndex];
   dialog.querySelector("figcaption").textContent =
     lightIndex +
     1 +
     " / " +
     gallery.length +
-    (page ? "　原稿第 " + page + " 页" : "");
+    (caption ? "　" + caption : page ? "　原稿第 " + page + " 页" : "");
   dialog
     .querySelectorAll(".prev,.next")
     .forEach((b) => (b.hidden = gallery.length < 2));
