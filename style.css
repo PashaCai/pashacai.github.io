@@ -2283,7 +2283,11 @@ body:has(.atlas:hover) #cursor {visibility:hidden;}
     visibility:hidden;
   }
   .atlas[data-entry] .atlas-hover {display:none;}
-  .atlas[data-entry="works"] .atlas-tile {animation:print-in .68s cubic-bezier(.28,.06,.24,1) var(--delay,0ms) both;}
+  /* Start drifting while faint, then ease into the grid as the print clears. */
+  .atlas[data-entry="works"] .atlas-tile {
+    animation:print-in .68s cubic-bezier(.32,0,.27,1) var(--delay,0ms) both,
+              print-drift .68s cubic-bezier(.26,.5,.22,1) var(--delay,0ms) both;
+  }
   .atlas[data-entry="header"] :is(.atlas-foot,.atlas-actions,#atlas-help,.atlas-tools,.atlas-tabs) {
     animation:caption-in .82s cubic-bezier(.33,0,.28,1) both;
   }
@@ -2302,9 +2306,10 @@ body:has(.atlas:hover) #cursor {visibility:hidden;}
     from {transform:translate(0,0) scale(1);}
     to {transform:translate(var(--dock-x),var(--dock-y)) scale(var(--dock-scale));}
   }
-  @keyframes print-in {
-    from {opacity:0;translate:var(--from-x,0px) var(--from-y,0px);}
-    to {opacity:1;translate:0;}
+  @keyframes print-in {from {opacity:0;}to {opacity:1;}}
+  @keyframes print-drift {
+    from {translate:var(--from-x,0px) var(--from-y,0px);}
+    to {translate:0;}
   }
   @keyframes caption-in {from {opacity:0;translate:0 5px;}to {opacity:1;translate:0;}}
 }

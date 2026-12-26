@@ -520,19 +520,30 @@ window.workAtlas = (() => {
         const rx=point.x-center.x, ry=point.y-center.y;
         rings[ring].push({el,rx,ry,distance:Math.hypot(rx,ry)});
       }
+      const reach=Math.hypot(width,height)/2;
       rings.forEach((items,ring)=>{
-        // Follow the projected radius, with a stable order for mirrored covers.
-        // Keep even a crowded outer ring inside a quarter-second window.
+        if(!items.length)return;
         items.sort((a,b)=>a.distance-b.distance || a.rx-b.rx || a.ry-b.ry);
-        const step=Math.min(56,240/Math.max(1,items.length-1));
+        const last=items.length-1;
+        const depth=items[last].distance-items[0].distance;
+        // Keep the center's lead and the last cover's finish. Let the outer
+        // rings start a little earlier to make room for a wider stagger.
+        const span=Math.min(last*94,ring===3?400:360);
+        const advance=ring<2?0:span-Math.min(last*56,240);
+        const first=ringTimes[ring]-advance;
         items.forEach(({el,rx,ry,distance},index)=>{
           // A resize only adds newcomers to the running timeline.
           if(el.style.getPropertyValue('--delay'))return;
-          const start=ringTimes[ring]+Math.round(index*step);
+          // Let wider gaps in the projected grid take longer to cross,
+          // but still separate mirrored covers at the same radius.
+          const order=last?index/last:0;
+          const radius=depth?(distance-items[0].distance)/depth:order;
+          const start=first+Math.round(span*(.82*order+.18*radius));
           el.style.setProperty('--delay',(start-elapsed)+'ms');
           if(distance){
-            el.style.setProperty('--from-x',(-14*rx/distance).toFixed(2)+'px');
-            el.style.setProperty('--from-y',(-14*ry/distance).toFixed(2)+'px');
+            const travel=14+8*Math.min(1,distance/reach);
+            el.style.setProperty('--from-x',(-travel*rx/distance).toFixed(2)+'px');
+            el.style.setProperty('--from-y',(-travel*ry/distance).toFixed(2)+'px');
           }
         });
       });
@@ -559,7 +570,7 @@ window.workAtlas = (() => {
       // A resize can bring new prints into view while the first group is entering.
       while(entering&&!ac.signal.aborted){
         const prints=root.getAnimations({subtree:true}).filter(a=>
-          a.animationName==='print-in' && a.playState!=='finished');
+          (a.animationName==='print-in'||a.animationName==='print-drift') && a.playState!=='finished');
         if(!prints.length)break;
         await Promise.allSettled(prints.map(a=>a.finished));
       }
