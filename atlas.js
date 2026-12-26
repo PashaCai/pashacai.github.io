@@ -313,6 +313,7 @@ window.workAtlas = (() => {
           el.setAttribute('aria-label',p.title);
           el.dataset.key=key;
           el.innerHTML=picture(p)+(p.model||p.demo?'<i aria-hidden="true">'+(p.model?cube:play)+'</i>':'');
+          if(root.dataset.entry==='works')preparePrint(el,performance.now()-printStart);
           mounted.set(key,el);tiles.appendChild(el);
         }
         el.style.transform=quadrilateral(a,b,c,d);
@@ -476,7 +477,9 @@ window.workAtlas = (() => {
     });
     // Begin the hold once the logo has decoded. All artwork is fetched in
     // parallel, so warm image caches cannot shorten the time the mark is visible.
-    const markTime=1650, gridTime=1050, settleTime=240;
+    const markTime=1650, gridTime=1050, settleTime=240, galleryPause=400;
+    const ringTimes=[0,800,1320,1840];
+    let printStart;
     const page=document.documentElement, covers=new Map();
     const mark=masthead.querySelector('.logomark');
     function aimMark(){
@@ -503,6 +506,22 @@ window.workAtlas = (() => {
       delete page.dataset.intro;
       request();
     }
+    function preparePrint(el,elapsed=0){
+      const [i,j]=el.dataset.key.split(',').map(Number);
+      const u=i-Math.round(x), v=j-Math.round(y);
+      // When the side columns and second row fall beyond the viewport, fold
+      // their clipped fragments into the last visible ring.
+      const outer=width<2*dx && height<4*dy ? 2 : 3;
+      const ring=Math.min(outer,Math.ceil(Math.hypot(u,v)));
+      const delay=Math.max(0,ringTimes[ring]-elapsed);
+      el.style.setProperty('--delay',delay+'ms');
+      // Let opposite covers drift out from the same center, in sync.
+      const distance=Math.hypot(u*dx,v*dy);
+      if(distance){
+        el.style.setProperty('--from-x',(-14*u*dx/distance).toFixed(2)+'px');
+        el.style.setProperty('--from-y',(-14*v*dy/distance).toFixed(2)+'px');
+      }
+    }
     async function showWorks(){
       gridStart=growthPaths=null;
       // Keep the entire sheet hidden until the actual logo animation finishes.
@@ -519,16 +538,8 @@ window.workAtlas = (() => {
       ]);
       if(!entering||ac.signal.aborted)return;
       clearTimeout(entryTimer);
-      const ordered=Array.from(mounted.values(),el=>{
-        const [i,j]=el.dataset.key.split(',').map(Number);
-        return {el,ring:Math.hypot(i-x,j-y),angle:Math.atan2(j-y,i-x)};
-      }).sort((a,b)=>a.ring-b.ring || a.angle-b.angle);
-      // Give the first image a clear lead, then tighten the spacing toward the edges.
-      ordered.forEach(({el},i)=>{
-        const fraction=(i-1)/Math.max(1,ordered.length-2);
-        const delay=i===0?0:160+Math.round(510*fraction**.7);
-        el.style.setProperty('--delay',delay+'ms');
-      });
+      printStart=performance.now();
+      for(const el of mounted.values())preparePrint(el);
       setPhase('works');
       // A resize can bring new prints into view while the first group is entering.
       while(entering&&!ac.signal.aborted){
@@ -537,6 +548,9 @@ window.workAtlas = (() => {
         if(!prints.length)break;
         await Promise.allSettled(prints.map(a=>a.finished));
       }
+      if(!entering||ac.signal.aborted)return;
+      setPhase('rest');
+      await new Promise(resolve=>{entryTimer=setTimeout(resolve,galleryPause);});
       if(!entering||ac.signal.aborted)return;
       setPhase('header');
       // The ticker track loops indefinitely. Wait for the bar's entrance only.

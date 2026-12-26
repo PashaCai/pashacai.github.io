@@ -2269,7 +2269,7 @@ body:has(.atlas:hover) #cursor {visibility:hidden;}
     visibility:visible;pointer-events:none;
     animation:mark-settle .35s var(--ease) both;
   }
-  html:is([data-intro="travel"],[data-intro="works"]) .wordmark .logomark {
+  html:is([data-intro="travel"],[data-intro="works"],[data-intro="rest"]) .wordmark .logomark {
     animation:mark-home 1.9s cubic-bezier(.42,0,.32,1) both;
   }
   /* Let the browser paint the covers behind the blank field while the mark
@@ -2283,12 +2283,12 @@ body:has(.atlas:hover) #cursor {visibility:hidden;}
     visibility:hidden;
   }
   .atlas[data-entry] .atlas-hover {display:none;}
-  .atlas[data-entry="works"] .atlas-tile {animation:print-in .54s cubic-bezier(.23,.67,.2,1) var(--delay,0ms) both;}
+  .atlas[data-entry="works"] .atlas-tile {animation:print-in .68s cubic-bezier(.28,.06,.24,1) var(--delay,0ms) both;}
   .atlas[data-entry="header"] :is(.atlas-foot,.atlas-actions,#atlas-help,.atlas-tools,.atlas-tabs) {
-    animation:caption-in .46s var(--ease) both;
+    animation:caption-in .82s cubic-bezier(.33,0,.28,1) both;
   }
   html[data-intro="header"] #header :is(.ticker,.brand-name,.nav > :not(.wordmark)) {
-    animation:masthead-in .56s var(--ease) both;
+    animation:masthead-in .96s cubic-bezier(.33,0,.28,1) both;
   }
   @keyframes masthead-in {
     from {opacity:0;translate:0 -6px;}
@@ -2303,7 +2303,7 @@ body:has(.atlas:hover) #cursor {visibility:hidden;}
     to {transform:translate(var(--dock-x),var(--dock-y)) scale(var(--dock-scale));}
   }
   @keyframes print-in {
-    from {opacity:0;translate:0 9px;}
+    from {opacity:0;translate:var(--from-x,0px) var(--from-y,0px);}
     to {opacity:1;translate:0;}
   }
   @keyframes caption-in {from {opacity:0;translate:0 5px;}to {opacity:1;translate:0;}}
