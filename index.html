@@ -24,15 +24,17 @@
       crossorigin
     />
     <link rel="icon" href="media/logo.webp" />
-    <link rel="stylesheet" href="style.css?v=261219grid" />
+    <link rel="stylesheet" href="style.css?v=261226tour" />
   </head>
   <body>
     <a class="skip" href="#main">跳至内容</a>
     <header id="header">
       <div class="ticker">
-        <a href="#/contact" aria-label="项目合作与教学咨询"
-          ><div class="track" aria-hidden="true"></div
-        ></a>
+        <div class="disciplines">
+          <span>视觉传达 <i lang="en">Visual Communication</i></span><b>✳</b>
+          <span>创意计算 <i lang="en">Creative Computing</i></span><b>✳</b>
+          <span>艺术教育 <i lang="en">Art Education</i></span>
+        </div>
         <button
           id="motion"
           aria-label="暂停自动滚动"
@@ -107,12 +109,15 @@
           </div>
         </div>
         <div class="experience-stage"></div>
+        <div class="experience-note">
+          <p aria-live="polite"></p><a href="#/code">作品详情 ↗</a>
+        </div>
       </div>
     </dialog>
     <i id="cursor" aria-hidden="true"></i>
     <script src="catalog.js?v=261219atlas" defer></script>
     <script src="github.js?v=261215b" defer></script>
-    <script src="atlas.js?v=261219grid" defer></script>
-    <script src="app.js?v=261220profile" defer></script>
+    <script src="atlas.js?v=261226tour" defer></script>
+    <script src="app.js?v=261226tour" defer></script>
   </body>
 </html>

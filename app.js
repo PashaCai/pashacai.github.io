@@ -241,13 +241,16 @@ const arrowButton = (attribute, dir, text) =>
   "</button>";
 function card(p) {
   const student = p.kind === "student";
+  const demo = projectDemo(p);
   const name =
     student && !p.playUrl && !p.credit.startsWith("学生作品") ? p.credit.split(" · ")[0] : "";
   return (
     '<article class="card reveal"><a href="' +
     ref(p) +
     '">' +
-    thumb(p) +
+    '<div class="card-cover">'+thumb(p)+
+    (demo ? '<span>互动体验 ↗</span>' : p.model ? '<span>可旋转 · 3D</span>' : p.video ? '<span>观看影像 ↗</span>' : '')+
+    '</div>'+
     '<div class="cardhead"><h3>' +
     esc(p.title) +
     "</h3>" +
@@ -262,7 +265,7 @@ function card(p) {
       ? (p.playUrl ? esc(p.credit) : "学生作品 · 蔡瑞指导")
       : p.id === "pdf-00"
         ? "2018–2022"
-        : esc(p.model ? "3D 互动" : sectionFor("works", p)?.[1] || "个人作品")) +
+        : esc(sectionFor("works", p)?.[1] || "个人作品")) +
     "</span></div></a></article>"
   );
 }
@@ -283,6 +286,44 @@ function mediaPlayer(p, ambient = false) {
 const playable = experiments.filter(r => r.demo);
 const playKey = r => r.project?.id || r.repo;
 const playName = r => r.project ? r.name.split(" · ")[0] : r.name;
+const playHints = {
+  Puzzle:"从不同肖像里挑选五官，拼好后转动三维头像。",
+  "n-01":"从邮件和卷宗中找线索，再写下你的推断。",
+  "noise-atlas":"拖动鼠标，试着改变粒子的流向。",
+  "shu-craft-lab":"先选胎、调色，再沿着刻好的线条上金。",
+  Helo:"拖动画布找布样，或输入颜色和面料名。",
+  "HELO--Mobile":"选一张照片匹配布样，滑动抽屉比较纹理。",
+  Cheers:"跟着教程调一杯饮品，再试试模拟报平安。",
+  "NOISE-PAIN":"切换录音，拖动蓝色轮廓，比较声音的形状。",
+  "Order-in-Disorder":"旋转两层点阵，找出交叠处浮现的莫尔纹。",
+  "SMOKING-DIARY":"掷骰子前进，翻开落点那天的照片和日记。",
+  "wanghaoyu-photography":"往下滚动，让照片聚成地球，点地点看当地影像。",
+  "owerwatch---highlight":"选择角色，启动中央圆环，观看高光片段。"
+};
+const demoKeys = {facepuzzle:"Puzzle", cheers:"Cheers", disorder:"Order-in-Disorder", "web-installation":"Order-in-Disorder"};
+const projectDemo = p => playable.find(r => playKey(r) === (demoKeys[p.id] || p.id));
+const demoRef = r => r.project ? ref(r.project) : r.repo === "Puzzle" ? "#/project/facepuzzle" : "#/code/" + encodeURIComponent(r.name);
+const modelRef = p => ref(p) + "?view=3d";
+// Each experiment gets one place in the interactive selection even if two projects use it.
+const exhibits = catalog.map(p => ({
+  id:p.id, kind:p.kind, title:p.title, href:ref(p), demo:projectDemo(p),
+  model:p.model ? {href:modelRef(p), size:(p.camera.bytes/1e6).toFixed(1)} : null,
+  caption:(p.playUrl ? p.credit : p.kind==="student" ? "学生案例" : "个人作品")+" / "+p.category
+}));
+const interactive = playable.map(r => {
+  const linked = exhibits.find(p => p.demo===r && p.id!=="disorder");
+  if (linked) return linked;
+  const item = {id:"web-"+playKey(r), kind:"web", title:playName(r), href:demoRef(r),
+    caption:"网页实验 / "+r.role, image:r.image, demo:r};
+  exhibits.push(item);
+  return item;
+});
+// Interleave the scenes so the first row demonstrates both ways of exploring.
+exhibits.filter(p=>p.model).forEach((p,i)=>interactive.splice(1+i*3,0,p));
+function titlePlate(r) {
+  const photo=r.repo==="wanghaoyu-photography";
+  return '<span class="plate '+(photo?'globe':'ring')+'" aria-hidden="true"><i></i><b>'+(photo?'摄影地图':'PLAY OF THE GAME')+'</b></span>';
+}
 function playButton(r, label = "站内体验", style = "play-link action") {
   if (!r?.demo) return "";
   const name = esc(playName(r));
@@ -293,14 +334,13 @@ function playCover(r, style = "demo-cover") {
   const card = style === "repoimage";
   return `<button type="button" class="${style} play-cover" data-experiment="${esc(playKey(r))}"
     aria-haspopup="dialog" aria-label="体验 ${esc(playName(r))}">
-    ${r.image ? img(r.image, r.imageAlt || r.name) : ""}
+    ${r.image ? img(r.image, r.imageAlt || r.name) : titlePlate(r)}
     <span class="play-mark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M3 2v12l11-6z"/></svg>${card ? "" : "开始体验"}</span>
   </button>`;
 }
 function repoCard(r) {
-  const href = r.project ? ref(r.project) : r.repo === "Puzzle"
-    ? "#/project/facepuzzle" : "#/code/" + encodeURIComponent(r.name);
-  const cover = !r.image ? "" : r.demo ? playCover(r, "repoimage") :
+  const href = demoRef(r);
+  const cover = r.demo ? playCover(r, "repoimage") : !r.image ? "" :
     '<a class="repoimage" href="' + href + '">' + img(r.image, r.imageAlt || r.name) + "</a>";
   return `<article class="repo">
     ${cover}${kicker(r.role || r.language || "GitHub")}
@@ -377,23 +417,48 @@ function atlasMarkup() {
       <div class="atlas-tiles"></div>
     </div>
     <div class="atlas-head">
+      <button class="tour-open" type="button" data-atlas="tour" aria-haspopup="dialog">
+        <span aria-hidden="true"><i></i><i></i><i></i></span>我的展线 ${icon("M6 18 18 6M7 6h11v11")}
+      </button>
       <div class="atlas-tabs" role="group" aria-label="选择漫游作品">
-        ${[["all","全部",catalog.length],["work","个人",work.length],["student","学生",students.length]].map(([kind,name,n])=>`<button type="button" data-pool="${kind}" aria-pressed="${kind==="all"}">${name}<sup>${n}</sup></button>`).join("")}
+        ${[["all","全部",catalog.length],["work","个人",work.length],["student","学生",students.length],["play","互动",interactive.length]].map(([kind,name,n])=>`<button type="button" data-pool="${kind}" aria-pressed="${kind==="all"}">${name}<sup>${n}</sup></button>`).join("")}
       </div>
       <div class="atlas-tools">
         <button type="button" data-atlas="reset" aria-label="回到起点" title="回到起点">${icon('M12 2v5m0 10v5M2 12h5m10 0h5M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0Z')}</button>
         <button type="button" data-atlas="expand" aria-pressed="false" title="全屏漫游" aria-label="全屏漫游">${icon('M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6')}</button>
       </div>
     </div>
+    <div class="atlas-actions">
+      <a class="atlas-visit" href="#/works"></a>
+      <button class="atlas-visit" type="button" aria-haspopup="dialog" hidden></button>
+      <button type="button" class="tour-pin" aria-pressed="false" title="加入展线">${icon("M5 12h14M12 5v14")}</button>
+    </div>
+    <div id="atlas-help">${icon('M12 2v20M2 12h20M9 5l3-3 3 3m4 4 3 3-3 3m-4 4-3 3-3-3m-4-4-3-3 3-3')}<span>拖动探索，点击查看</span></div>
     <div class="atlas-foot">
-      <a class="atlas-label" href="#/works"><small></small><span><b></b> ↗</span></a>
-      <div id="atlas-help">${icon('M12 2v20M2 12h20M9 5l3-3 3 3m4 4 3 3-3 3m-4 4-3 3-3-3m-4-4-3-3 3-3')}<span>拖动探索，点击查看</span></div>
+      <a class="atlas-label" href="#/works" aria-live="polite" aria-atomic="true"><small></small><span><b></b> ↗</span></a>
       <div class="atlas-steps">
         <output aria-live="off"></output>
         <button type="button" data-atlas="prev" aria-label="漫游上一件">${icon('M20 12H4m6-6-6 6 6 6')}</button>
         <button type="button" data-atlas="next" aria-label="漫游下一件">${icon('M4 12h16m-6-6 6 6-6 6')}</button>
       </div>
     </div>
+    <dialog class="tour" aria-labelledby="tour-heading">
+      <div class="tour-header">
+        <div><small>Personal Selection</small><h2 id="tour-heading">我的展线</h2></div>
+        <button type="button" data-atlas="close" aria-label="关闭展线" autofocus>${icon("M5 5l14 14M5 19 19 5")}</button>
+      </div>
+      <p class="tour-intro"></p>
+      <ol class="tour-stops"></ol>
+      <div class="tour-controls">
+        <button type="button" data-atlas="suggest">帮我选三件</button>
+        <button type="button" data-atlas="share">复制展线链接</button>
+        <a class="tour-start" href="#/" hidden>从第一件开始 →</a>
+      </div>
+      <input class="tour-url" readonly hidden aria-label="展线链接">
+      <span class="tour-message" role="status"></span>
+    </dialog>
+    <div class="atlas-feedback" role="status"></div>
+    <div class="atlas-hover" aria-hidden="true"></div>
   </section>`;
 }
 
@@ -626,16 +691,14 @@ function detail(id) {
   if(id==="facepuzzle")return facePage();
   if(p.playUrl)return gameDetail(p);
   if(p.model)return scenePage(p);
-  const experiment = id==="cheers" ? repos.find(r=>r.repo==='Cheers') : ["disorder", "web-installation"].includes(id)
-    ? repos.find((repo) => repo.name === "Order in Disorder")
-    : null;
-  const similar = catalog
-    .filter((q) => q.id !== id && q.kind === p.kind)
-    .sort(
-      (a, b) =>
-        Number(b.category === p.category) - Number(a.category === p.category),
-    )
-    .slice(0, 3);
+  const experiment = projectDemo(p);
+  const pair = {"web-installation":"disorder",disorder:"web-installation"}[id];
+  const rank = q => q.id===pair ? 3 : q.category===p.category ? 2 :
+    sectionFor(p.kind==="student"?"cases":"works", q)===sectionFor(p.kind==="student"?"cases":"works", p) ? 1 : 0;
+  const offset = catalog.indexOf(p);
+  const similar = [...catalog.slice(offset+1),...catalog.slice(0,offset)]
+    .filter(q => q.kind===p.kind)
+    .sort((a,b)=>rank(b)-rank(a)).slice(0,3);
   return (
     '<article><div class="detailhead"><div>' +
     trail(p.kind === "student" ? "cases" : "works", p) +
@@ -652,6 +715,7 @@ function detail(id) {
     ) +
     "</div>" +
     (experiment ? playButton(experiment, "体验作品") : "") +
+    (pair ? link(demoRef(experiment), "创作与研究", "action") : "") +
     '</div><button class="heroimage" data-image="' +
     (framing[p.id]?.[0] || 0) +
     '" aria-label="查看完整图版">' +
@@ -785,7 +849,7 @@ function codePage(id) {
       '<section class="section collection">' +
       controls +
       '<div class="projectlist">' +
-      visible.slice().sort((a,b)=>Number(!!b.image)-Number(!!a.image)).map(repoCard).join("") +
+      visible.slice().sort((a,b)=>Number(!!(b.demo||b.image))-Number(!!(a.demo||a.image))).map(repoCard).join("") +
       "</div>" +
       (window.githubProfile
         ? external(
@@ -814,6 +878,7 @@ function codePage(id) {
     "　 " +
     playButton(r) +
     (r.researchUrl ? "　 " + external(r.researchUrl, r.extraLabel) : "") +
+    (r.repo==="Order-in-Disorder" ? '　 '+link('#/project/disorder','平面设计','action')+'　 '+link('#/project/web-installation','互动装置','action'):'') +
     (r.repo==="Cheers" ? '　 '+link('#/project/cheers','浏览学生设计图版','action'):'') +
     (r.demo ? '<div class="demo-block">' + playCover(r) + "</div>" : "") +
     "</section>" +
@@ -1055,7 +1120,7 @@ function facePage(){
 function scenePage(p) {
  const group=work.filter(x=>x.model)
  const index=group.indexOf(p)
- return `<article class="wrap scenes" data-name="${p.id}" data-type="${p.video?'film':'architecture'}">
+ return `<article class="wrap scenes${current.params.get("view")==="3d"?" interactive":""}" data-name="${p.id}" data-type="${p.video?'film':'architecture'}">
  <div class="scenehead"><div>${trail('works',p)}<h1>${p.title} <em>${p.en}</em></h1></div>
  <nav aria-label="切换场景">${group.map((q,i)=>`<a href="${ref(q)}" ${p.id===q.id?'aria-current="page"':''}><sup>${two(i+1)}</sup>${q.title}</a>`).join('')}</nav></div>
  <section class="viewer" aria-label="互动三维模型">
@@ -1090,7 +1155,7 @@ function setupViewer(){
    state.textContent='正在加载模型…'
    try{
      const viewer=await import('./vendor/viewer.js?v=261215b')
-     if(!signal.aborted)await viewer.mount(root,work.find(v=>v.id===current.id),signal)
+     if(!signal.aborted) await viewer.mount(root,work.find(v=>v.id===current.id),signal)
    }catch(error){
      if(signal.aborted)return
      load.disabled=false
@@ -1099,6 +1164,7 @@ function setupViewer(){
      console.error(error)
    }
  }
+ if(current.params.get("view")==="3d")load.click();
 }
 let stopAtlas;
 function render() {
@@ -1172,11 +1238,10 @@ function render() {
     default:
       html = missing();
   }
-  if (page==="project" && window.workAtlas?.fromAtlas(location.hash)) {
-    html='<a class="atlas-back" href="#/">← 返回作品漫游</a>'+html;
-  }
+  html = (window.workAtlas?.returnLink(page,location.hash) || "") + html;
   main.innerHTML = html;
-  stopAtlas = window.workAtlas?.mount(main.querySelector(".atlas"), catalog, () => paused || reduced.matches);
+  stopAtlas = window.workAtlas?.mount(main.querySelector(".atlas"),
+    {exhibits,interactive,playKey,titlePlate,esc,selection:params.get("tour"),poolName:params.get("pool")}, () => paused || reduced.matches);
   setupViewer();
   initReel();
   if (filterFocus && page === previous.page)
@@ -1204,12 +1269,12 @@ function render() {
       a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
-  if (previous.page !== page || previous.id !== id) {
+  if (previous.page !== page || previous.id !== id || (page==="" && params.has("tour"))) {
     window.scrollTo({ top: 0, behavior: "instant" });
     lastY = 0;
     scrollDistance = 0;
     header.classList.remove("compact");
-    main.focus({ preventScroll: true });
+    if(!main.querySelector("dialog[open],.atlas-full") && !main.contains(document.activeElement)) main.focus({ preventScroll: true });
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       main.animate([{ opacity: 0 }, { opacity: 1 }], {
         duration: 260,
@@ -1309,13 +1374,6 @@ reduced.addEventListener("change", () => {
   updateMotion();
 });
 updateMotion();
-const phrase =
-  "<span>项目合作与教学咨询 <i>✳</i> GET IN TOUCH <i>✳</i></span>";
-document.querySelector(".ticker .track").innerHTML = (
-  "<div>" +
-  phrase.repeat(10) +
-  "</div>"
-).repeat(2);
 document.querySelector(".to-top").onclick = () =>
   window.scrollTo({ top: 0, behavior: reduced.matches ? "instant" : "smooth" });
 
@@ -1591,6 +1649,11 @@ const player = (() => {
     position = (i + playable.length) % playable.length;
     const item = playable[position];
     title.textContent = playName(item);
+    const note = modal.querySelector(".experience-note");
+    note.querySelector("p").textContent = playHints[playKey(item)] || item.description;
+    const detail = note.querySelector("a");
+    detail.href = demoRef(item);
+    detail.textContent = location.hash===detail.hash ? "返回作品" : "作品详情 ↗";
     counter.textContent = two(position + 1) + " / " + two(playable.length);
     // A neighbouring work must never start the camera-based game on its own.
     if (playKey(item) === "n-01") {
@@ -1651,7 +1714,7 @@ const player = (() => {
   }
   modal.addEventListener("cancel", event => {event.preventDefault(); close();});
   modal.addEventListener("click", event => {
-    if (event.target === modal) {close(); return;}
+    if (event.target === modal || event.target.closest(".experience-note a")) {close(); return;}
     const button = event.target.closest("button[data-player]");
     if (!button) return;
     switch (button.dataset.player) {

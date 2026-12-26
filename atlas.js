@@ -2,7 +2,25 @@
 window.workAtlas = (() => {
   const cells = ["dusk","rain","tower","corridor","house","belief","weaving","disorder","abnormal","concept","web-installation","ue5-game","documentary","working-demo","pdf-00","ocean-oasis","order-and-irrationality","sacrifice","facepuzzle","mushroom-dreamland","soybean-growth-guide","after-scent","cheers","westwood-nana","simone-rocha","design-alchemy","n-01","play-with-biosignals","pdf-01","pdf-02","pdf-03","pdf-04","pdf-05","pdf-06","pdf-07","pdf-08","pdf-09","pdf-10","pdf-11","pdf-12","pdf-13","pdf-14","pdf-15","pdf-16","pdf-17","pdf-18","pdf-19","pdf-20","pdf-21","pdf-22","green-wonderland"];
   const sequence = [3,18,15,24,34,32,19,7,17,1,38,5,21,4,11,23,26,6,12,42,20,27,29,44,30,49,39,10,46,50,41,9,28,2,25,40,8,13,37,36,47,14,45,31,43,22,48,35,33,16,0];
-  const state = {kind:'all', x:0, y:0};
+  const state = {kind:'all', x:0, y:0, stops:[], route:-1};
+  const routes = [
+    ["从纸面到屏幕","disorder","web-installation","facepuzzle"],
+    ["从房间走进城市","dusk","corridor","rain"],
+    ["身体留下的痕迹","play-with-biosignals","weaving","web-noise-atlas"],
+    ["触摸材料","web-Helo","web-shu-craft-lab","after-scent"]
+  ];
+  function returnLink(page,hash) {
+    if(!page || !state.last) return "";
+    if(page!=="project" && !(page==="code" && hash.startsWith("#/code/"))){
+      state.last=state.resume=state.touring=null;
+      return "";
+    }
+    state.last=hash;
+    const i=state.stops.findIndex(p=>p.href===hash.split("?")[0]);
+    const next=state.touring && i>=0 && state.stops.length>1 ? state.stops[(i+1)%state.stops.length] : null;
+    return '<nav class="atlas-back" aria-label="漫游导航"><a href="#/">← 返回'+(state.touring?'我的展线':'作品漫游')+'</a>'+
+      (next?'<a href="'+next.href+'">下一件 · '+state.escape(next.title)+' →</a>':'')+'</nav>';
+  }
   const clamp = (v,min,max) => Math.max(min,Math.min(max,v));
   const mod = (v,n) => ((v%n)+n)%n;
 
@@ -19,10 +37,11 @@ window.workAtlas = (() => {
     ].join(',')+')';
   }
 
-  function mount(root, catalog, motionOff) {
+  function mount(root, {exhibits,interactive,playKey,titlePlate,esc,selection,poolName}, motionOff) {
     if (!root) return;
-    const byId = new Map(catalog.map(p=>[p.id,p]));
-    const items = sequence.map(i=>({cell:i,project:byId.get(cells[i])})).filter(r=>r.project);
+    state.escape=esc;
+    const byId = new Map(exhibits.map(p=>[p.id,p]));
+    const items = sequence.map(i=>byId.get(cells[i])).filter(Boolean);
     const field=root.querySelector('.atlas-field'), tiles=root.querySelector('.atlas-tiles');
     const canvas=root.querySelector('canvas'), ctx=canvas.getContext('2d');
     if (!ctx || !items.length) return;
@@ -35,17 +54,147 @@ window.workAtlas = (() => {
     const ac=new AbortController();
     const on=(obj,event,cb,opts={})=>obj.addEventListener(event,cb,{...opts,signal:ac.signal});
     let width,height,rise,dx,dy,cols,rows,stride, pool=[],visible=true;
-    let x=state.x,y=state.y, goal=null,drag=null,hover=null,selected=null,previous=null;
+    let x=state.x,y=state.y, goal=null,drag=null,selected=null,previous=null;
     let last=0, raf=0, vx=0,vy=0, suppress=false, pointer=null, pulse=0;
+    const actions=root.querySelector('.atlas-actions');
+    const pin=actions.querySelector('.tour-pin'), tour=root.querySelector('.tour');
+    const tourLink=tour.querySelector('.tour-url'), message=tour.querySelector('.tour-message');
+    const feedback=root.querySelector('.atlas-feedback'), preview=root.querySelector('.atlas-hover');
+    const touch = matchMedia('(pointer:coarse)');
+    let feedbackTimer, scrollTimer;
+    const picture=p=>{
+      const cell=cells.indexOf(p.id);
+      if(cell!==-1) return '<span style="background-image:url(media/atlas/folio-'+Math.floor(cell/18)+'.webp);background-position:'+
+        (cell%6)*20+'% '+(Math.floor(cell/6)%3)*50+'%"></span>';
+      if(p.image) return '<span class="cover" style="background-image:url(&quot;'+esc(p.image)+'&quot;)"></span>';
+      // The two text-only experiments have no cover image. Use typographic title plates.
+      return titlePlate(p.demo);
+    };
+    const glyph=d=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
+    const cube=glyph('M12 2 21 7v10l-9 5-9-5V7ZM3 7l9 5 9-5m-9 5v10');
+    const play=glyph('M7 4 20 12 7 20Z');
+    const arrow=glyph('M5 19 19 5M6 5h13v13');
+    const hasStop=p=>state.stops.some(stop=>stop.id===p.id);
+    function updatePins(){
+      root.querySelectorAll('.tour-open i').forEach((dot,i)=>dot.classList.toggle('filled',i<state.stops.length));
+      root.querySelector('.tour-open').setAttribute('aria-label','我的展线，已选 '+state.stops.length+' 件');
+      const saved=previous&&hasStop(previous);
+      pin.setAttribute('aria-pressed',String(!!saved));
+      pin.innerHTML=saved?glyph('M4 13l5 5L20 6'):glyph('M5 12h14M12 5v14');
+      pin.title=saved?'移出展线':state.stops.length===3?'编辑已选的三件作品':'加入展线';
+      pin.setAttribute('aria-label',pin.title+(previous?' · '+previous.title:''));
+      pin.append(saved?'已加入':state.stops.length===3?'编辑展线':'加入展线');
+    }
+    function setCurrent(p,pos,el){
+      previous=p;
+      label.href=p.href;
+      label.querySelector('small').textContent=p.caption;
+      label.querySelector('b').textContent=p.title;
+      count.textContent=String(pos+1).padStart(2,'0')+' / '+pool.length;
+      const link=actions.querySelector('a'), button=actions.querySelector('button.atlas-visit');
+      link.hidden=!!p.demo;
+      button.hidden=!p.demo;
+      if(p.demo){
+        button.dataset.experiment=playKey(p.demo);
+        button.innerHTML=play+(p.id==='n-01'?'进入游戏':'立即体验');
+        button.setAttribute('aria-label','体验 '+p.title);
+      }else{
+        link.href=p.model?.href||el.href;
+        link.innerHTML=p.model?cube+'旋转模型':arrow+'查看作品';
+        link.title=p.model?'加载模型 · '+p.model.size+' MB':p.title;
+        link.setAttribute('aria-label',link.textContent+' · '+p.title+(p.model?' · '+p.model.size+' MB':''));
+      }
+      updatePins();
+    }
+    function drawTour(){
+      const route=routes[state.route];
+      tour.querySelector('#tour-heading').textContent=route?.[0]||'我的展线';
+      tour.querySelector('.tour-intro').textContent=state.stops.length===3 ?
+        '按顺序走过这三件作品，或把这条展线分享给朋友。':'点封面下方的「加入展线」，选三件作品串成自己的展线。';
+      tour.querySelector('.tour-stops').innerHTML=[0,1,2].map(i=>{
+        const p=state.stops[i],n='0'+(i+1);
+        return '<li><small>'+n+'</small>'+(p?
+          '<a href="'+esc(p.href)+'"><div class="tour-print">'+picture(p)+'</div><div><small>'+esc(p.caption)+'</small><b>'+esc(p.title)+' ↗</b></div></a>'+
+          '<button type="button" data-remove="'+i+'" aria-label="移出 '+esc(p.title)+'">'+glyph('M6 6l12 12M6 18 18 6')+'</button>':
+          '<button class="tour-empty" data-atlas="close" type="button">＋ 选作品</button>')+'</li>';
+      }).join('');
+      tour.querySelector('[data-atlas="suggest"]').textContent=route?'换一组':state.stops.length?'帮我补齐':'帮我选三件';
+      tour.querySelector('[data-atlas="suggest"]').hidden=state.stops.length===3&&!route;
+      const ready=state.stops.length===3;
+      const start=tour.querySelector('.tour-start');
+      start.hidden=!ready;
+      start.href=ready?state.stops[0].href:'#/';
+      tour.querySelector('[data-atlas="share"]').hidden=!ready;
+      tourLink.hidden=true;
+      message.textContent='';
+      updatePins();
+    }
+    function openTour(){
+      clearTimeout(feedbackTimer);feedback.textContent='';
+      drawTour();
+      tour.showModal();
+    }
+    function suggest(){
+      if(!state.stops.length || state.route>=0){
+        state.route=(state.route+1)%routes.length;
+        state.stops=routes[state.route].slice(1).map(id=>byId.get(id));
+      }else{
+        const near=routes.find(r=>state.stops.some(p=>r.includes(p.id)));
+        const options=[...(near?.slice(1).map(id=>byId.get(id))||[]),...pool];
+        for(const p of options) {
+          if(state.stops.length===3)break;
+          if(!hasStop(p))state.stops.push(p);
+        }
+      }
+      drawTour();
+      if(state.route<0)tour.querySelector('[data-atlas="share"]').focus();
+    }
+    function togglePin(){
+      if(!previous)return;
+      const saved=hasStop(previous);
+      if(!saved && state.stops.length===3){openTour();return;}
+      state.route=-1;
+      if(saved)state.stops=state.stops.filter(p=>p.id!==previous.id);
+      else state.stops.push(previous);
+      updatePins();
+      if(state.stops.length===3){openTour();return;}
+      clearTimeout(feedbackTimer);
+      feedback.textContent=(saved?'已移出展线':'已加入展线')+'　'+state.stops.length+' / 3';
+      feedbackTimer=setTimeout(()=>feedback.textContent='',1800);
+    }
+    async function share(){
+      const url=new URL(location.pathname,location.origin);
+      url.hash='/?tour='+state.stops.map(p=>p.id).join('~');
+      tourLink.value=url.href;
+      try{await navigator.clipboard.writeText(url.href);message.textContent='已复制展线链接';}
+      catch{tourLink.hidden=false;tourLink.select();message.textContent='请复制上方链接';}
+    }
+    on(tour,'click',e=>{if(e.target===tour){
+      const b=tour.getBoundingClientRect();
+      if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)tour.close();
+    }});
+    on(tour,'close',()=>{if(!root.querySelector(':focus'))root.querySelector('.tour-open').focus({preventScroll:true});});
+    function updateHint(){
+      hint.textContent=state.kind==='play' ? '5 个模型 · 12 个网页体验' : (touch.matches||width<=760)?(full()?'四向滑动，轻点查看':'左右滑动，轻点查看'):
+        (full()?'拖动或滚动浏览，点击查看':'拖动浏览，点击查看作品');
+    }
+    function clearPreview(){
+      preview.textContent='';
+    }
     const trail=[];
     const mounted=new Map();
     const full=()=>root.classList.contains('atlas-full');
     function showPool(kind,reset=true) {
       state.kind=kind;
-      pool=items.filter(r=>kind==='all'||r.project.kind===kind);
-      stride=pool.length===15 ? 5 : 7;
+      if(reset)history.replaceState(null,'','#/'+(kind==='all'?'':'?pool='+kind));
+      pool=kind==='play'?interactive:items.filter(p=>kind==='all'||p.kind===kind);
+      stride=pool.length<=17 ? 5 : 7;
+      clearTimeout(scrollTimer);clearPreview();
+      root.dataset.pool=kind;
+      updateHint();
+      root.classList.remove('travelling');
       if(reset){x=0;y=0;}
-      goal=hover=previous=pointer=null;
+      goal=previous=pointer=null;
       vx=vy=0;
       root.querySelectorAll('[data-pool]').forEach(b=>b.setAttribute('aria-pressed',String(kind===b.dataset.pool)));
       mounted.forEach(el=>el.remove());mounted.clear();
@@ -73,7 +222,16 @@ window.workAtlas = (() => {
       dy=dx*(width<700 ? .68 : .63);
       cols=Math.ceil(width*.82/dx+.55);
       rows=Math.ceil(height*.85/dy+.6);
-      hover=null;
+      const narrow=width<700;
+      const mid=project(0,0).y;
+      const zoom=narrow?Math.min(1.47,width*.82/(dx*5/7)):1.22;
+      const bottom=project(0,.3).y-mid;
+      const next=project(0,.7).y-mid;
+      const scale=Math.max(1,Math.min(zoom,(next-62)/bottom));
+      root.style.setProperty('--zoom',scale);
+      actions.style.top=Math.round(mid+bottom*scale+clamp((next-bottom*scale-44)/2,2,12))+'px';
+      updateHint();
+      clearPreview();
       request();
     }
     function project(u,v) {
@@ -84,7 +242,10 @@ window.workAtlas = (() => {
       // Ease past the original horizon so the top rows stay separated behind the logo.
       const beyond=rise>0 ? Math.max(0,-ry-1.05) : 0;
       const lift=height*.23*beyond*beyond/(1+beyond);
-      return { x:width*.5+u*dx*z, y:height*.47+v*dy*ky*t-lift };
+      // Reserve a gutter for the two touch controls without stretching the covers.
+      const gap=width<1080 ? 28 : 0;
+      const f=clamp((v-.30)/.40,0,1);
+      return { x:width*.5+u*dx*z, y:height*.47+v*dy*ky*t-lift+gap*(f*f*(3-2*f)-.5) };
     }
     function grid() {
       ctx.clearRect(0,-rise,width,height+rise);
@@ -125,7 +286,7 @@ window.workAtlas = (() => {
     function paint(){
       const live=new Set();
       const row=Math.round(y),col=Math.round(x);
-      const focus=hover || col+','+row;
+      const focus=col+','+row;
       // The grid wraps. Only the nearest occurrence of a project should appear.
       const best=new Map();
       for(let j=row-rows;j<=row+rows;j++) for(let i=col-cols;i<=col+cols;i++){
@@ -140,37 +301,30 @@ window.workAtlas = (() => {
         if(!best.has(pos) || score<best.get(pos).score) best.set(pos,{score,key,a,b,c,d});
       }
       for(const [pos,{key,a,b,c,d}] of best){
-        const {cell,project:p}=pool[pos];
+        const p=pool[pos];
         live.add(key);
         let el=mounted.get(key);
         if(!el){
           el=document.createElement('a');
           el.className='atlas-tile';
-          el.href='#/project/'+p.id;
+          el.href=p.href;
+          el.dataset.id=p.id;
+          el.dataset.name=p.title;
           el.draggable=false; el.tabIndex=-1;
           el.setAttribute('aria-label',p.title);
           el.dataset.key=key;
-          const sheet=document.createElement('span');
-          sheet.style.backgroundImage='url("media/atlas/folio-'+Math.floor(cell/18)+'.webp")';
-          sheet.style.backgroundPosition=(cell%6)*20+'% '+(Math.floor(cell/6)%3)*50+'%';
-          el.appendChild(sheet);
+          el.innerHTML=picture(p)+(p.model||p.demo?'<i aria-hidden="true">'+(p.model?cube:play)+'</i>':'');
           mounted.set(key,el);tiles.appendChild(el);
         }
         el.style.transform=quadrilateral(a,b,c,d);
         el.classList.toggle('lit',key===focus);
         if(key===focus){
           selected=key;
-          if(previous!==p){
-            previous=p;
-            label.href=el.href;
-            label.querySelector('small').textContent=(p.kind==='student'?'学生案例':'个人作品')+'  /  '+p.category;
-            label.querySelector('b').textContent=p.title;
-            count.textContent=String(pos+1).padStart(2,'0')+' / '+pool.length;
-          }
+          if(previous!==p)setCurrent(p,pos,el);
         }
       }
       mounted.forEach((el,key)=>{if(!live.has(key)){el.remove();mounted.delete(key);}});
-      if(hover&&!live.has(hover)){hover=null;request();}
+      root.classList.toggle('travelling',!!(goal||drag?.moved));
     }
     function draw(now){
       raf=0;
@@ -180,9 +334,6 @@ window.workAtlas = (() => {
         x+=(goal.x-x)*step;y+=(goal.y-y)*step;
         if(Math.hypot(goal.x-x,goal.y-y)<.001){x=goal.x;y=goal.y;goal=null;}
         else request();
-      } else if(!drag && vx*vx+vy*vy>1e-9 && !motionOff()){
-        x+=vx*dt;y+=vy*dt;vx*=Math.exp(-dt/175);vy*=Math.exp(-dt/175);
-        request();
       }
       if(pulse>.01){pulse*=Math.exp(-dt/280);request();}
       if(trail.length) {
@@ -194,7 +345,7 @@ window.workAtlas = (() => {
     }
 
     function go(i,j){
-      hover=null;vx=vy=0;
+      clearPreview();vx=vy=0;
       goal={x:i,y:j};request();
     }
     function step(i,j){
@@ -208,7 +359,7 @@ window.workAtlas = (() => {
       expand.querySelector('path').setAttribute('d',full()
         ?'M4 10h6V4m4 0v6h6m0 4h-6v6m-4 0v-6H4'
         :'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6');
-      hint.textContent=full()?'拖动或滚动探索，点击查看':'拖动探索，点击查看';
+      updateHint();
       document.querySelectorAll('body > header, body > footer, main > :not(.atlas)').forEach(el=>el.inert=full());
       resize();
     }
@@ -218,11 +369,14 @@ window.workAtlas = (() => {
       const factor=e.deltaMode===1?18:e.deltaMode===2?height:1;
       const horizontal=(e.shiftKey?e.deltaY||e.deltaX:e.deltaX)*factor/dx;
       const vertical=e.shiftKey?0:e.deltaY*factor/dy;
-      go((goal?.x??x)+horizontal,(goal?.y??y)+vertical);
+      go((goal?.x??x)+horizontal,(goal?.y??y)+(full()?vertical:0));
+      clearTimeout(scrollTimer);
+      scrollTimer=setTimeout(()=>step(0,0),120);
     }
     on(field,'wheel',wheel,{passive:false});
     on(field,'pointerdown',e=>{
       if(e.button!==0||!e.isPrimary)return;
+      clearTimeout(scrollTimer);clearPreview();
       suppress=false;goal=null;vx=vy=0;
       drag={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,moved:false};
     });
@@ -237,13 +391,22 @@ window.workAtlas = (() => {
         if(trail.length>4)trail.shift();
       }
       if(!drag){
-        hover=e.pointerType==='touch'?null:e.target.closest('.atlas-tile')?.dataset.key||null;
+        const tile=e.target.closest('.atlas-tile:not(.lit)');
+        if(tile&&!goal&&e.pointerType!=='touch'){
+          preview.textContent=tile.dataset.name+' ↗';
+          preview.style.left=clamp(pointer.u+14,8,width-preview.offsetWidth-8)+'px';
+          preview.style.top=clamp(pointer.v+17,50,height-115)+'px';
+        }else clearPreview();
         request();return;
       }
       if(drag.id!==e.pointerId)return;
       const mx=e.clientX-drag.x,my=e.clientY-drag.y;
       if(!drag.moved){
         if(Math.hypot(mx,my)<6)return;
+        if(e.pointerType==='touch'&&!full()&&Math.abs(my)>Math.abs(mx)){
+          drag=null;step(0,0);return;
+        }
+        root.classList.add('explored');
         drag.moved=true;
         suppress=true;
         field.setPointerCapture(e.pointerId);
@@ -254,21 +417,32 @@ window.workAtlas = (() => {
       x+=sx;y+=sy;
       vx=clamp(.46*vx+.54*sx/dt,-.008,.008);vy=clamp(.46*vy+.54*sy/dt,-.008,.008);
       drag.x=e.clientX;drag.y=e.clientY;drag.time=e.timeStamp;
-      hover=null;request();
+      request();
     });
     function release(e) {
       if(!drag||drag.id!==e.pointerId)return;
       if(e.type==='pointercancel'||e.timeStamp-drag.time>75||motionOff())vx=vy=0;
-      drag=null;field.classList.remove('moving');request();
+      drag=null;field.classList.remove('moving');
+      // Resolve the projected coast to a single cell so the selected cover never sits halfway.
+      go(Math.round(x+vx*138),Math.round(y+vy*138));
     }
     on(window,'pointerup',release);on(window,'pointercancel',release);
-    on(field,'pointerleave',()=>{if(!drag){hover=pointer=null;request();}});
+    on(field,'pointerleave',()=>{if(!drag){clearPreview();pointer=null;request();}});
+    on(document.querySelector('.experience-note a'),'click',e=>{
+      const link=e.currentTarget;
+      if(e.ctrlKey||e.metaKey||e.shiftKey||!selected)return;
+      [state.x,state.y]=selected.split(',').map(Number);
+      state.last=link.hash;
+      state.resume=full();
+    });
     on(root,'click',e=>{
       const link=e.target.closest('a');
       if(link){
         if(suppress&&e.detail&&link.matches('.atlas-tile')){e.preventDefault();suppress=false;return;}
         if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
-          const key=link.dataset.key||selected;
+          const key = link.dataset.key||selected;
+          state.touring=tour.contains(link);
+          state.resume=full();
           if(key)[state.x,state.y]=key.split(',').map(Number);
           state.last=link.hash;
         }
@@ -276,8 +450,17 @@ window.workAtlas = (() => {
       }
       const button=e.target.closest('button');
       if(!button)return;
+      if(button===pin){togglePin();return;}
+      if(button.hasAttribute('data-remove')){
+        state.stops.splice(+button.dataset.remove,1);state.route=-1;
+        drawTour();tour.querySelector('[data-atlas="suggest"]').focus();return;
+      }
       if(button.dataset.pool){showPool(button.dataset.pool);return;}
       switch(button.dataset.atlas) {
+        case 'tour':openTour();break;
+        case 'suggest':suggest();break;
+        case 'share':share();break;
+        case 'close':tour.close();break;
         case 'prev':step(-1,0);break;
         case 'next':step(1,0);break;
         case 'reset':showPool(state.kind);break;
@@ -289,22 +472,39 @@ window.workAtlas = (() => {
       if(delta){e.preventDefault();step(...delta);}
       if(e.key==='Enter'&&selected){e.preventDefault();label.click();}
     });
-    on(document,'keydown',e=>{if(full()&&e.key==='Escape'){toggle();expand.focus({preventScroll:true});}});
+    on(document,'keydown',e=>{if(full()&&e.key==='Escape'&&!document.querySelector('dialog[open]')){toggle();expand.focus({preventScroll:true});}});
     const observer=new ResizeObserver(resize);
     const visibility=new IntersectionObserver(([entry])=>{
       visible=entry.isIntersecting;
       if(visible)request();else{cancelAnimationFrame(raf);raf=0;}
     });
-    root.hidden=false;state.last=null;
+    root.hidden=false;
+    if(['all','work','student','play'].includes(poolName) && state.kind!==poolName){
+      state.kind=poolName;x=y=0;
+    }
     showPool(state.kind,false);resize();
+    if(state.resume)toggle();
+    if(state.last)field.focus({preventScroll:true});
+    if(selection){
+      const ids=[...new Set(selection.split('~'))];
+      if(ids.length===3 && ids.every(id=>byId.has(id))){
+        state.stops=ids.map(id=>byId.get(id));
+        state.route=routes.findIndex(r=>r.slice(1).join('~')===selection);
+        state.touring=true;
+      }
+      history.replaceState(null,'','#/');
+    }
+    if(state.touring)openTour();
+    state.last=state.touring=state.resume=null;
     observer.observe(field);observer.observe(masthead);visibility.observe(root);
     return ()=>{
-      if(!state.last){state.x=x;state.y=y;}
+      clearTimeout(scrollTimer);clearTimeout(feedbackTimer);
+      if(!state.last){state.x=Math.round(x);state.y=Math.round(y);}
       if(full())toggle();
       masthead.classList.remove('atlas-top');
       masthead.style.removeProperty('--paper-cover');
       ac.abort();observer.disconnect();visibility.disconnect();cancelAnimationFrame(raf);
     };
   }
-  return {mount,fromAtlas:hash=>state.last===hash};
+  return {mount,returnLink};
 })();
