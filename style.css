@@ -245,6 +245,7 @@ header:has(.open) {
   width: 28px;
   aspect-ratio: 1;
 }
+.entry-frame {display:none;}
 .logomark {
   display: block;
   width: 100%;
@@ -2110,12 +2111,10 @@ html:has(.atlas-full),body:has(.atlas-full) {overflow:hidden}
 }
 .atlas-tile.lit>span::after {
   content:"";position:absolute;inset:-11px;
-}
-.atlas-tile.lit>span::after, .logo-slot::after {
   pointer-events:none;
   --mark:linear-gradient(var(--atlas-accent) 0 0);
-  --horizontal:var(--arm,22px) var(--stroke,3px);
-  --vertical:var(--stroke,3px) var(--arm,22px);
+  --horizontal:22px 3px;
+  --vertical:3px 22px;
   background:
     var(--mark) top left, var(--mark) top right, var(--mark) bottom left, var(--mark) bottom right,
     var(--mark) top left, var(--mark) top right, var(--mark) bottom left, var(--mark) bottom right;
@@ -2271,21 +2270,39 @@ body:has(.atlas:hover) #cursor {visibility:hidden;}
   /* One mark travels home. Its empty slot keeps the name and menu in place. */
   html[data-intro] .logo-slot {--opening-size:clamp(54px,5.2vw,78px);}
   html[data-intro]:not([data-intro="header"]) .logomark,
-  html[data-intro] .logo-slot::after {
+  html[data-intro] .entry-frame {
     position:fixed;left:50%;top:50%;translate:-50% -50%;
     width:var(--opening-size);
     visibility:visible;pointer-events:none;
     animation:mark-settle .35s var(--ease) both;
   }
-  /* The corners stay at the grid origin as the logo leaves. */
-  html:is([data-intro="pending"],[data-intro="logo"],[data-intro="hold"],[data-intro="grid"],[data-intro="travel"]) .logo-slot::after {
-    content:"";aspect-ratio:1;
+  /* Keep the four corners in the field while the mark travels independently. */
+  html[data-intro]:not([data-intro="rest"],[data-intro="header"]) .entry-frame {
+    display:block;aspect-ratio:1;
     width:calc(var(--opening-size) + 24px);
     --arm:clamp(10px,1vw,14px);
-    --stroke:2px;
+    --mark:linear-gradient(var(--atlas-accent) 0 0);
   }
-  html[data-intro="travel"] .logo-slot::after {animation:frame-out .2s ease-out both;}
-  @keyframes frame-out {from {opacity:1;} to {opacity:0;}}
+  .entry-frame i {
+    position:absolute;width:22px;height:22px;
+    transform-origin:var(--corner);
+    background:var(--mark) no-repeat,var(--mark) no-repeat;
+    background-position:var(--corner);
+    background-size:var(--arm) 2px,2px var(--arm);
+  }
+  .entry-frame i:nth-child(1) {top:0;left:0;--corner:top left;}
+  .entry-frame i:nth-child(2) {top:0;right:0;--corner:top right;}
+  .entry-frame i:nth-child(3) {bottom:0;right:0;--corner:bottom right;}
+  .entry-frame i:nth-child(4) {bottom:0;left:0;--corner:bottom left;}
+  html:is([data-intro="travel"],[data-intro="works"]) .entry-frame i {
+    animation:frame-open 1.58s cubic-bezier(.42,0,.23,1) .26s both;
+  }
+  @keyframes frame-open {
+    from {transform:none;}
+    to {transform:var(--corner-target);background-size:22px 3px,3px 22px;}
+  }
+  /* Hand back to the selected tile once the sheet has settled. */
+  .atlas:is([data-entry="travel"],[data-entry="works"]) .atlas-tile.lit>span::after {visibility:hidden;}
   html:is([data-intro="travel"],[data-intro="works"],[data-intro="rest"]) .wordmark .logomark {
     animation:mark-home 1.9s cubic-bezier(.42,0,.32,1) both;
   }

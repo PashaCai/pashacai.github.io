@@ -325,6 +325,7 @@ window.workAtlas = (() => {
         }
       }
       mounted.forEach((el,key)=>{if(!live.has(key)){el.remove();mounted.delete(key);}});
+      if(root.dataset.entry==='travel'||root.dataset.entry==='works')aimFrame();
       if(added&&root.dataset.entry==='works')preparePrints(performance.now()-printStart);
       root.classList.toggle('travelling',!!(goal||drag?.moved));
     }
@@ -484,6 +485,26 @@ window.workAtlas = (() => {
     let printStart;
     const page=document.documentElement, covers=new Map();
     const mark=masthead.querySelector('.logomark');
+    const frame=masthead.querySelector('.entry-frame');
+    function aimFrame(){
+      const tile=mounted.get(selected);
+      if(!tile)return;
+      // Use the same projection, scale and inset as the selected cover. On the
+      // curved grid its upper and lower edges have different widths.
+      const fieldBox=tiles.getBoundingClientRect(), start=frame.getBoundingClientRect();
+      const hw=tile.offsetWidth/2, hh=tile.offsetHeight/2;
+      const gap=-parseFloat(getComputedStyle(tile.firstElementChild,'::after').left);
+      const zoom=parseFloat(root.style.getPropertyValue('--zoom'));
+      const plane=new DOMMatrix().translate(fieldBox.left,fieldBox.top)
+        .multiply(new DOMMatrix(tile.style.transform)).translate(hw,hh).scale(zoom);
+      // Each bracket pivots around its own outside corner, clockwise from top left.
+      [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([sx,sy],i)=>{
+        const x=sx<0?start.left:start.right, y=sy<0?start.top:start.bottom;
+        const target=new DOMMatrix().translate(-x,-y).multiply(plane)
+          .translate(sx*(hw+gap),sy*(hh+gap));
+        frame.children[i].style.setProperty('--corner-target',target.toString());
+      });
+    }
     function aimMark(){
       // Measure the stationary slot, never the animated mark's transformed bounds.
       const slot=mark.parentElement.getBoundingClientRect();
@@ -504,6 +525,7 @@ window.workAtlas = (() => {
       growth=1;
       covers.clear();
       for(const key of ['--dock-x','--dock-y','--dock-scale'])mark.style.removeProperty(key);
+      for(const corner of frame.children)corner.style.removeProperty('--corner-target');
       delete root.dataset.entry;
       delete page.dataset.intro;
       request();
@@ -570,6 +592,7 @@ window.workAtlas = (() => {
       gridStart=growthPaths=null;
       // Keep the entire sheet hidden until the actual logo animation finishes.
       aimMark();
+      aimFrame();
       setPhase('travel');
       const flight=mark.getAnimations().find(a=>a.animationName==='mark-home');
       if(flight)await flight.finished.catch(()=>{});
