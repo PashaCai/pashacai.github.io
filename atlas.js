@@ -284,6 +284,7 @@ window.workAtlas = (() => {
 
     function paint(){
       const live=new Set();
+      let added=false;
       const row=Math.round(y),col=Math.round(x);
       const focus=col+','+row;
       // The grid wraps. Only the nearest occurrence of a project should appear.
@@ -313,7 +314,7 @@ window.workAtlas = (() => {
           el.setAttribute('aria-label',p.title);
           el.dataset.key=key;
           el.innerHTML=picture(p)+(p.model||p.demo?'<i aria-hidden="true">'+(p.model?cube:play)+'</i>':'');
-          if(root.dataset.entry==='works')preparePrint(el,performance.now()-printStart);
+          added=true;
           mounted.set(key,el);tiles.appendChild(el);
         }
         el.style.transform=quadrilateral(a,b,c,d);
@@ -324,6 +325,7 @@ window.workAtlas = (() => {
         }
       }
       mounted.forEach((el,key)=>{if(!live.has(key)){el.remove();mounted.delete(key);}});
+      if(added&&root.dataset.entry==='works')preparePrints(performance.now()-printStart);
       root.classList.toggle('travelling',!!(goal||drag?.moved));
     }
     function draw(now){
@@ -506,21 +508,34 @@ window.workAtlas = (() => {
       delete page.dataset.intro;
       request();
     }
-    function preparePrint(el,elapsed=0){
-      const [i,j]=el.dataset.key.split(',').map(Number);
-      const u=i-Math.round(x), v=j-Math.round(y);
-      // When the side columns and second row fall beyond the viewport, fold
-      // their clipped fragments into the last visible ring.
+    function preparePrints(elapsed=0){
+      const center=project(0,0), rings=ringTimes.map(()=>[]);
+      // Fold clipped fragments into the last visible ring on narrow screens.
       const outer=width<2*dx && height<4*dy ? 2 : 3;
-      const ring=Math.min(outer,Math.ceil(Math.hypot(u,v)));
-      const delay=Math.max(0,ringTimes[ring]-elapsed);
-      el.style.setProperty('--delay',delay+'ms');
-      // Let opposite covers drift out from the same center, in sync.
-      const distance=Math.hypot(u*dx,v*dy);
-      if(distance){
-        el.style.setProperty('--from-x',(-14*u*dx/distance).toFixed(2)+'px');
-        el.style.setProperty('--from-y',(-14*v*dy/distance).toFixed(2)+'px');
+      for(const el of mounted.values()){
+        const [i,j]=el.dataset.key.split(',').map(Number);
+        const u=i-Math.round(x), v=j-Math.round(y);
+        const ring=Math.min(outer,Math.ceil(Math.hypot(u,v)));
+        const point=project(u,v);
+        const rx=point.x-center.x, ry=point.y-center.y;
+        rings[ring].push({el,rx,ry,distance:Math.hypot(rx,ry)});
       }
+      rings.forEach((items,ring)=>{
+        // Follow the projected radius, with a stable order for mirrored covers.
+        // Keep even a crowded outer ring inside a quarter-second window.
+        items.sort((a,b)=>a.distance-b.distance || a.rx-b.rx || a.ry-b.ry);
+        const step=Math.min(56,240/Math.max(1,items.length-1));
+        items.forEach(({el,rx,ry,distance},index)=>{
+          // A resize only adds newcomers to the running timeline.
+          if(el.style.getPropertyValue('--delay'))return;
+          const start=ringTimes[ring]+Math.round(index*step);
+          el.style.setProperty('--delay',(start-elapsed)+'ms');
+          if(distance){
+            el.style.setProperty('--from-x',(-14*rx/distance).toFixed(2)+'px');
+            el.style.setProperty('--from-y',(-14*ry/distance).toFixed(2)+'px');
+          }
+        });
+      });
     }
     async function showWorks(){
       gridStart=growthPaths=null;
@@ -539,7 +554,7 @@ window.workAtlas = (() => {
       if(!entering||ac.signal.aborted)return;
       clearTimeout(entryTimer);
       printStart=performance.now();
-      for(const el of mounted.values())preparePrint(el);
+      preparePrints();
       setPhase('works');
       // A resize can bring new prints into view while the first group is entering.
       while(entering&&!ac.signal.aborted){
