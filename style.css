@@ -2270,7 +2270,7 @@ body:has(.atlas:hover) #cursor {visibility:hidden;}
     animation:mark-settle .35s var(--ease) both;
   }
   html:is([data-intro="travel"],[data-intro="works"]) .wordmark .logomark {
-    animation:mark-home 1.42s cubic-bezier(.48,0,.22,1) both;
+    animation:mark-home 1.9s cubic-bezier(.42,0,.32,1) both;
   }
   /* Let the browser paint the covers behind the blank field while the mark
      is still. This keeps their first rasterization out of the flight. */

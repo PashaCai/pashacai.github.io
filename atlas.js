@@ -476,7 +476,7 @@ window.workAtlas = (() => {
     });
     // Begin the hold once the logo has decoded. All artwork is fetched in
     // parallel, so warm image caches cannot shorten the time the mark is visible.
-    const markTime=1650, gridTime=1050;
+    const markTime=1650, gridTime=1050, settleTime=240;
     const page=document.documentElement, covers=new Map();
     const mark=masthead.querySelector('.logomark');
     function aimMark(){
@@ -505,14 +505,16 @@ window.workAtlas = (() => {
     }
     async function showWorks(){
       gridStart=growthPaths=null;
-      // Leave the center clear as the mark takes off, even with warm covers.
+      // Keep the entire sheet hidden until the actual logo animation finishes.
       aimMark();
       setPhase('travel');
       const flight=mark.getAnimations().find(a=>a.animationName==='mark-home');
-      const landed=flight?.finished.catch(()=>{});
-      const headStart=new Promise(resolve=>setTimeout(resolve,430));
+      if(flight)await flight.finished.catch(()=>{});
+      if(!entering||ac.signal.aborted)return;
+      // Hold the final frame for a beat. A slow cover can only extend this pause.
+      const settled=new Promise(resolve=>setTimeout(resolve,settleTime));
       await Promise.race([
-        Promise.all([headStart,...covers.values()]),
+        Promise.all([settled,...covers.values()]),
         new Promise(resolve=>{entryTimer=setTimeout(resolve,1250);})
       ]);
       if(!entering||ac.signal.aborted)return;
@@ -528,9 +530,13 @@ window.workAtlas = (() => {
         el.style.setProperty('--delay',delay+'ms');
       });
       setPhase('works');
-      // Both the mark and the last print must settle before any text appears.
-      const prints=root.getAnimations({subtree:true}).filter(a=>a.animationName==='print-in');
-      await Promise.allSettled([landed,...prints.map(a=>a.finished)]);
+      // A resize can bring new prints into view while the first group is entering.
+      while(entering&&!ac.signal.aborted){
+        const prints=root.getAnimations({subtree:true}).filter(a=>
+          a.animationName==='print-in' && a.playState!=='finished');
+        if(!prints.length)break;
+        await Promise.allSettled(prints.map(a=>a.finished));
+      }
       if(!entering||ac.signal.aborted)return;
       setPhase('header');
       // The ticker track loops indefinitely. Wait for the bar's entrance only.
