@@ -249,14 +249,14 @@ function card(p) {
     ref(p) +
     '">' +
     '<div class="card-cover">'+thumb(p)+
-    (demo ? '<span>互动体验 ↗</span>' : p.model ? '<span>可旋转 · 3D</span>' : p.video ? '<span>观看影像 ↗</span>' : '')+
+    (demo ? '<span>互动体验</span>' : p.model ? '<span>可旋转 · 3D</span>' : p.video ? '<span>观看影像</span>' : '')+
     '</div>'+
     '<div class="cardhead"><h3>' +
     esc(p.title) +
     "</h3>" +
     (name
       ? '<span class="student-name">' + esc(name) + "</span>"
-      : '<i aria-hidden="true">↗</i>') +
+      : '<i class="jump" aria-hidden="true"></i>') +
     "</div>" +
     '<div class="category"><span>' +
     esc(p.category) +
@@ -361,7 +361,7 @@ function notes() {
           esc(a.type) +
           "</small><strong>" +
           esc(a.name) +
-          "</strong><span>↗</span></a>",
+          '</strong><span class="jump" aria-hidden="true"></span></a>',
       )
       .join("") +
     "</div>"
@@ -400,13 +400,8 @@ function showreel() {
     '<div class="window" tabindex="0" aria-label="使用左右方向键浏览作品"><div class="ribbon">' +
     frames.join("") +
     "</div></div>" +
-    '<div class="reelbar"><a class="archive-label" aria-label="全部个人作品" href="#/works">Selected Works</a><div class="meter"><b></b></div>' +
-    '<span class="current">01 / ' +
-    two(slides.length) +
-    '</span><div class="switches">' +
-    arrowButton("data-slide", -1, "上一件作品") +
-    arrowButton("data-slide", 1, "下一件作品") +
-    "</div></div></section>"
+    '<div class="reelbar"><a class="archive-label" aria-label="全部个人作品" href="#/works">Selected Works</a><div class="meter"><b></b><input type="range" min="1" value="1" max="' + slides.length + '" aria-label="定位精选作品"></div>' +
+    '<span class="current">01 / ' + two(slides.length) + '</span></div></section>'
   );
 }
 function atlasMarkup() {
@@ -417,9 +412,6 @@ function atlasMarkup() {
       <div class="atlas-tiles"></div>
     </div>
     <div class="atlas-head">
-      <button class="tour-open" type="button" data-atlas="tour" aria-haspopup="dialog">
-        <span aria-hidden="true"><i></i><i></i><i></i></span>我的展线 ${icon("M6 18 18 6M7 6h11v11")}
-      </button>
       <div class="atlas-tabs" role="group" aria-label="选择漫游作品">
         ${[["all","全部",catalog.length],["work","个人",work.length],["student","学生",students.length],["play","互动",interactive.length]].map(([kind,name,n])=>`<button type="button" data-pool="${kind}" aria-pressed="${kind==="all"}">${name}<sup>${n}</sup></button>`).join("")}
       </div>
@@ -431,33 +423,15 @@ function atlasMarkup() {
     <div class="atlas-actions">
       <a class="atlas-visit" href="#/works"></a>
       <button class="atlas-visit" type="button" aria-haspopup="dialog" hidden></button>
-      <button type="button" class="tour-pin" aria-pressed="false" title="加入展线">${icon("M5 12h14M12 5v14")}</button>
     </div>
     <div id="atlas-help">${icon('M12 2v20M2 12h20M9 5l3-3 3 3m4 4 3 3-3 3m-4 4-3 3-3-3m-4-4-3-3 3-3')}<span>拖动探索，点击查看</span></div>
     <div class="atlas-foot">
-      <a class="atlas-label" href="#/works" aria-live="polite" aria-atomic="true"><small></small><span><b></b> ↗</span></a>
-      <div class="atlas-steps">
-        <output aria-live="off"></output>
-        <button type="button" data-atlas="prev" aria-label="漫游上一件">${icon('M20 12H4m6-6-6 6 6 6')}</button>
-        <button type="button" data-atlas="next" aria-label="漫游下一件">${icon('M4 12h16m-6-6 6 6-6 6')}</button>
-      </div>
+      <a class="atlas-label" href="#/works" aria-live="polite" aria-atomic="true"><small></small><span><b></b><i class="jump" aria-hidden="true"></i></span></a>
+      <label class="atlas-index" title="按作品名跳转">
+        <span aria-hidden="true"></span><select aria-label="按作品名跳转"></select>
+      </label>
     </div>
-    <dialog class="tour" aria-labelledby="tour-heading">
-      <div class="tour-header">
-        <div><small>Personal Selection</small><h2 id="tour-heading">我的展线</h2></div>
-        <button type="button" data-atlas="close" aria-label="关闭展线" autofocus>${icon("M5 5l14 14M5 19 19 5")}</button>
-      </div>
-      <p class="tour-intro"></p>
-      <ol class="tour-stops"></ol>
-      <div class="tour-controls">
-        <button type="button" data-atlas="suggest">帮我选三件</button>
-        <button type="button" data-atlas="share">复制展线链接</button>
-        <a class="tour-start" href="#/" hidden>从第一件开始 →</a>
-      </div>
-      <input class="tour-url" readonly hidden aria-label="展线链接">
-      <span class="tour-message" role="status"></span>
-    </dialog>
-    <div class="atlas-feedback" role="status"></div>
+    <div class="atlas-entry" aria-hidden="true"><i class="logomark"></i></div>
     <div class="atlas-hover" aria-hidden="true"></div>
   </section>`;
 }
@@ -477,7 +451,7 @@ function home() {
     '<section class="hero">' +
     '<h1 class="hero-title"><span>Visual <br>Communication</span><span>Creative <br>Computing</span></h1>' +
     '<div class="heroaside"><p>我是蔡瑞，设计师与艺术教育者。<br>我用书籍、影像和交互装置，<br>探索图像如何从纸面走进空间。</p>' +
-    '<a class="signature" aria-label="关于蔡瑞" href="#/about">about me</a></div></section>' +
+    '<a class="signature" aria-label="关于蔡瑞" href="#/about">About me</a></div></section>' +
     showreel() + sceneShelf() + focusStory() +
     '<section class="section highlights">' +
     heading("Portfolio", "个人作品", "全部个人作品", "#/works") +
@@ -792,7 +766,7 @@ function about(){
  <h3>国际课程与竞赛</h3><p>熟悉 A-Level 与 AP 艺术课程体系。指导的学生在 A-Level 摄影与平面设计课程中多次取得 A* 和 A，并在国内外艺术设计竞赛中获奖，包括安徒生奖。</p>
  ${link('#/cases','浏览 '+students.length+' 个学生案例','action')}`)+
  section("Experience","工作经历",historyRows.map(([date,title,desc])=>`<div class="cv-row">${kicker(date)}<h3>${title}</h3><p>${desc}</p></div>`).join(""))+
- section("Selected projects","项目选集",projects.map(([name,desc,url])=>`<div class="cv-row"><h3>${url?link(url,name+" ↗"):esc(name)}</h3><p>${esc(desc)}</p></div>`).join("")+link("#/code","查看 GitHub 项目","action"))+
+ section("Selected projects","项目选集",projects.map(([name,desc,url])=>`<div class="cv-row"><h3>${url?link(url,name,"jump-link"):esc(name)}</h3><p>${esc(desc)}</p></div>`).join("")+link("#/code","查看 GitHub 项目","action"))+
  section("Education & awards","教育与荣誉",`<div class="cv-row">${kicker("2022.09 – 2024.04")}<h3>伦敦艺术大学</h3><p>创意设计计算硕士 · Creative Computing，专业前 10%。2023 年 1 月至 3 月，个人作品《Detachment》受邀在伦敦艺术大学「感知之门」艺术展展出。</p></div>
  <div class="cv-row">${kicker("2018.09 – 2022.06")}<h3>河北大学</h3><p>视觉传达设计本科，专业前 1%。</p><ul><li>2022 届河北大学优秀毕业生</li><li>2018–2019、2019–2020、2020–2021 学年连续三次获河北大学优秀学生奖学金二等奖</li><li>2020–2021 学年河北大学三好学生</li><li>所在川蜀调研团队获评 2019 年河北大学暑假社会实践先进小分队</li></ul></div>`)+
  section("Tools & methods","工具与方法",`<h3>AIGC 与设计协作</h3><p>使用 ChatGPT、Codex、Claude、Gemini 与 DeepSeek，熟悉 WorkBuddy 平台。按调研、内容策划、视觉设计和前端开发组织多智能体工作流，逐步核对生成结果。</p><h3>图像、空间与代码</h3><p>Adobe 系列、Blender、3ds Max、Unreal Engine 5、TouchDesigner、Arduino、JavaScript、Python、C++，以及 FNN 与 CNN 模型训练。</p>`)+cta()
@@ -1073,7 +1047,7 @@ function closeMenu() {
 let stopScene=()=>{};
 function sceneShelf(){
   return `<section class="wrap scene-shelf">${heading('Spatial studies / 01–05','三维场景与动画','浏览五组模型','#/works?group=scenes')}
-  <div class="shelf">${work.filter(p=>p.model).map((p,i)=>`<a href="${ref(p)}">${img(p.images[0],p.title)}<span><b>${two(i+1)}　${p.title}</b>${p.video?"动画 · ":""}3D ↗</span></a>`).join('')}</div></section>`
+  <div class="shelf">${work.filter(p=>p.model).map((p,i)=>`<a href="${ref(p)}">${img(p.images[0],p.title)}<span><b>${two(i+1)}　${p.title}</b>${p.video?"动画 · ":""}<span class="jump-link">3D</span></span></a>`).join('')}</div></section>`
 }
 
 function focusStory(){
@@ -1241,7 +1215,7 @@ function render() {
   html = (window.workAtlas?.returnLink(page,location.hash) || "") + html;
   main.innerHTML = html;
   stopAtlas = window.workAtlas?.mount(main.querySelector(".atlas"),
-    {exhibits,interactive,playKey,titlePlate,esc,selection:params.get("tour"),poolName:params.get("pool")}, () => paused || reduced.matches);
+    {exhibits,interactive,playKey,titlePlate,esc,poolName:params.get("pool")}, () => paused || reduced.matches);
   setupViewer();
   initReel();
   if (filterFocus && page === previous.page)
@@ -1269,13 +1243,13 @@ function render() {
       a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
-  if (previous.page !== page || previous.id !== id || (page==="" && params.has("tour"))) {
+  if (previous.page !== page || previous.id !== id) {
     window.scrollTo({ top: 0, behavior: "instant" });
     lastY = 0;
     scrollDistance = 0;
     header.classList.remove("compact");
     if(!main.querySelector("dialog[open],.atlas-full") && !main.contains(document.activeElement)) main.focus({ preventScroll: true });
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (page && !reduced.matches) {
       main.animate([{ opacity: 0 }, { opacity: 1 }], {
         duration: 260,
         easing: "ease-out",
@@ -1354,7 +1328,25 @@ document.querySelector(".footnav").innerHTML = footItems
   .map(([p, t]) => link("#" + p, t))
   .join("");
 matchMedia("(max-width:860px)").addEventListener("change", closeMenu);
+// Repeat an exact text cycle. Its measured width determines the speed and wrap point.
 const motion = document.querySelector("#motion");
+const ticker = document.querySelector(".ticker-track");
+const cycle = ticker.firstElementChild;
+const cycleSize = new ResizeObserver(() => {
+  const w = cycle.getBoundingClientRect().width;
+  if(!w)return;
+  const copies = Math.ceil(ticker.parentElement.clientWidth/w) + 1;
+  while(ticker.children.length<copies){
+    const duplicate=cycle.cloneNode(true);
+    duplicate.setAttribute("aria-hidden","true");
+    ticker.append(duplicate);
+  }
+  while(ticker.children.length>copies)ticker.lastElementChild.remove();
+  ticker.style.setProperty("--cycle", -w+"px");
+  ticker.style.setProperty("--duration", (w/34)+"s");
+});
+cycleSize.observe(cycle);
+cycleSize.observe(ticker.parentElement);
 function updateMotion() {
   document.documentElement.classList.toggle("paused", paused);
   motion.title = paused ? "播放自动滚动" : "暂停自动滚动";
@@ -1382,6 +1374,7 @@ function initReel() {
   if (!reel) return;
   const view = reel.querySelector(".window"),
     row = view.firstElementChild;
+  const seek = reel.querySelector(".meter input");
   const originals = [...row.children],
     n = originals.length;
   // One spare row at either end keeps the leading and trailing peeks live during wraparound.
@@ -1414,6 +1407,8 @@ function initReel() {
       item.classList.toggle("in-view", i >= first && i < first + count);
     });
     reel.querySelector(".current").textContent = two(number) + " / " + two(n);
+    seek.value=number;
+    seek.setAttribute("aria-valuetext",number+" / "+n+" · "+originals[number-1].querySelector(".caption span").textContent);
     reel.querySelector(".meter b").style.width = (number / n) * 100 + "%";
   }
   function measure() {
@@ -1459,10 +1454,15 @@ function initReel() {
     }, 6800);
   }
   schedule();
-  reel
-    .querySelectorAll("[data-slide]")
-    .forEach((b) => (b.onclick = () => change(+b.dataset.slide)));
+  seek.addEventListener("input", () => {
+    const target=Number(seek.value)-1;
+    const adjacent=Math.abs(target-index)===1;
+    index=target;
+    place(adjacent);
+    schedule();
+  });
   reel.addEventListener("keydown", (e) => {
+    if(e.target===seek)return;
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
       e.preventDefault();
       if (e.target.closest(".slide")) view.focus({ preventScroll: true });
@@ -1653,7 +1653,8 @@ const player = (() => {
     note.querySelector("p").textContent = playHints[playKey(item)] || item.description;
     const detail = note.querySelector("a");
     detail.href = demoRef(item);
-    detail.textContent = location.hash===detail.hash ? "返回作品" : "作品详情 ↗";
+    detail.textContent = location.hash===detail.hash ? "返回作品" : "作品详情";
+    detail.classList.toggle("jump-link",location.hash!==detail.hash);
     counter.textContent = two(position + 1) + " / " + two(playable.length);
     // A neighbouring work must never start the camera-based game on its own.
     if (playKey(item) === "n-01") {

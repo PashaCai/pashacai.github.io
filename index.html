@@ -24,17 +24,19 @@
       crossorigin
     />
     <link rel="icon" href="media/logo.webp" />
-    <link rel="stylesheet" href="style.css?v=261226tour" />
+    <link rel="stylesheet" href="style.css?v=261226motion" />
   </head>
   <body>
     <a class="skip" href="#main">跳至内容</a>
     <header id="header">
       <div class="ticker">
+        <div class="ticker-window"><div class="ticker-track">
         <div class="disciplines">
-          <span>视觉传达 <i lang="en">Visual Communication</i></span><b>✳</b>
-          <span>创意计算 <i lang="en">Creative Computing</i></span><b>✳</b>
-          <span>艺术教育 <i lang="en">Art Education</i></span>
+          <span>视觉传达 <i lang="en">Visual Communication</i></span><b aria-hidden="true">✳</b>
+          <span>创意计算 <i lang="en">Creative Computing</i></span><b aria-hidden="true">✳</b>
+          <span>艺术教育 <i lang="en">Art Education</i></span><b aria-hidden="true">✳</b>
         </div>
+        </div></div>
         <button
           id="motion"
           aria-label="暂停自动滚动"
@@ -50,7 +52,7 @@
         </button>
         <nav id="navlinks" aria-label="主导航"></nav>
         <a class="signature" href="#/contact" aria-label="项目合作与教学咨询"
-          >get in touch</a
+          >Get in touch</a
         >
       </div>
     </header>
@@ -110,14 +112,14 @@
         </div>
         <div class="experience-stage"></div>
         <div class="experience-note">
-          <p aria-live="polite"></p><a href="#/code">作品详情 ↗</a>
+          <p aria-live="polite"></p><a href="#/code" class="jump-link">作品详情</a>
         </div>
       </div>
     </dialog>
     <i id="cursor" aria-hidden="true"></i>
     <script src="catalog.js?v=261219atlas" defer></script>
     <script src="github.js?v=261215b" defer></script>
-    <script src="atlas.js?v=261226tour" defer></script>
-    <script src="app.js?v=261226tour" defer></script>
+    <script src="atlas.js?v=261226motion" defer></script>
+    <script src="app.js?v=261226motion" defer></script>
   </body>
 </html>
