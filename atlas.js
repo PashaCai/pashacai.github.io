@@ -161,6 +161,7 @@ window.workAtlas = (() => {
       const mid=project(0,0).y;
       // The resting grid leaves room for the header. Start at the viewport center.
       originOffset=document.documentElement.clientHeight/2-field.getBoundingClientRect().top-mid;
+      if(entering)aimMark();
       const zoom=narrow?Math.min(1.47,width*.82/(dx*5/7)):1.22;
       const bottom=project(0,.3).y-mid;
       const next=project(0,.7).y-mid;
@@ -477,6 +478,15 @@ window.workAtlas = (() => {
     // parallel, so warm image caches cannot shorten the time the mark is visible.
     const markTime=1650, gridTime=1050;
     const page=document.documentElement, covers=new Map();
+    const mark=masthead.querySelector('.logomark');
+    function aimMark(){
+      // Measure the stationary slot, never the animated mark's transformed bounds.
+      const slot=mark.parentElement.getBoundingClientRect();
+      const size=parseFloat(getComputedStyle(mark).width);
+      mark.style.setProperty('--dock-x',slot.left+slot.width/2-page.clientWidth/2+'px');
+      mark.style.setProperty('--dock-y',slot.top+slot.height/2-page.clientHeight/2+'px');
+      mark.style.setProperty('--dock-scale',slot.width/size);
+    }
     let entering=false, growth=1, growthPaths=null, gridStart=null, entryTimer, originOffset=0;
     function setPhase(phase){
       root.dataset.entry=page.dataset.intro=phase;
@@ -488,15 +498,21 @@ window.workAtlas = (() => {
       gridStart=growthPaths=null;
       growth=1;
       covers.clear();
+      for(const key of ['--dock-x','--dock-y','--dock-scale'])mark.style.removeProperty(key);
       delete root.dataset.entry;
       delete page.dataset.intro;
       request();
     }
     async function showWorks(){
       gridStart=growthPaths=null;
-      // The covers normally decode during the hold and grid. Bound any extra wait.
+      // Leave the center clear as the mark takes off, even with warm covers.
+      aimMark();
+      setPhase('travel');
+      const flight=mark.getAnimations().find(a=>a.animationName==='mark-home');
+      const landed=flight?.finished.catch(()=>{});
+      const headStart=new Promise(resolve=>setTimeout(resolve,430));
       await Promise.race([
-        Promise.all(covers.values()),
+        Promise.all([headStart,...covers.values()]),
         new Promise(resolve=>{entryTimer=setTimeout(resolve,1250);})
       ]);
       if(!entering||ac.signal.aborted)return;
@@ -508,17 +524,17 @@ window.workAtlas = (() => {
       // Give the first image a clear lead, then tighten the spacing toward the edges.
       ordered.forEach(({el},i)=>{
         const fraction=(i-1)/Math.max(1,ordered.length-2);
-        const delay=i===0?0:160+Math.round(640*fraction**.7);
+        const delay=i===0?0:160+Math.round(510*fraction**.7);
         el.style.setProperty('--delay',delay+'ms');
       });
       setPhase('works');
-      // Follow the last actual print animation, including its staggered delay.
+      // Both the mark and the last print must settle before any text appears.
       const prints=root.getAnimations({subtree:true}).filter(a=>a.animationName==='print-in');
-      await Promise.allSettled(prints.map(a=>a.finished));
+      await Promise.allSettled([landed,...prints.map(a=>a.finished)]);
       if(!entering||ac.signal.aborted)return;
       setPhase('header');
-      // Only the masthead itself finishes. The ticker inside it loops indefinitely.
-      const reveal=masthead.getAnimations().find(a=>a.animationName==='masthead-in');
+      // The ticker track loops indefinitely. Wait for the bar's entrance only.
+      const reveal=masthead.querySelector('.ticker').getAnimations().find(a=>a.animationName==='masthead-in');
       if(reveal)await reveal.finished.catch(()=>{});
       if(!ac.signal.aborted)finishEntry();
     }
@@ -526,6 +542,7 @@ window.workAtlas = (() => {
       entering=true;
       growth=0;
       setPhase('logo');
+      on(window,'resize',()=>{if(entering)aimMark();});
       const logo=new Image();
       logo.src='media/logo.webp';
       const hold=()=>{
