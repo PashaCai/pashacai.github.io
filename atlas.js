@@ -510,6 +510,16 @@ window.workAtlas = (() => {
     }
     function preparePrints(elapsed=0){
       const center=project(0,0), rings=ringTimes.map(()=>[]);
+      // Approximate the half-opacity edges of the field's gradient mask.
+      const view=field.getBoundingClientRect(), mobile=width<=760;
+      const top=view.top+height*(mobile ? .16 : .125);
+      const bottom=Math.min(innerHeight,view.top+height*(mobile ? .76 : .82));
+      function exposure(el){
+        const box=el.getBoundingClientRect();
+        const w=Math.max(0,Math.min(view.right,box.right)-Math.max(view.left,box.left));
+        const h=Math.max(0,Math.min(bottom,box.bottom)-Math.max(top,box.top));
+        return Math.min(1,w*h/Math.max(1,box.width*box.height*.35));
+      }
       // Fold clipped fragments into the last visible ring on narrow screens.
       const outer=width<2*dx && height<4*dy ? 2 : 3;
       for(const el of mounted.values()){
@@ -518,7 +528,9 @@ window.workAtlas = (() => {
         const ring=Math.min(outer,Math.ceil(Math.hypot(u,v)));
         const point=project(u,v);
         const rx=point.x-center.x, ry=point.y-center.y;
-        rings[ring].push({el,rx,ry,distance:Math.hypot(rx,ry)});
+        // Slivers at the edge shouldn't crowd the clearly visible prints.
+        const weight=ring<2?1:.12+.88*exposure(el);
+        rings[ring].push({el,rx,ry,weight,distance:Math.hypot(rx,ry)});
       }
       const reach=Math.hypot(width,height)/2;
       rings.forEach((items,ring)=>{
@@ -528,15 +540,21 @@ window.workAtlas = (() => {
         const depth=items[last].distance-items[0].distance;
         // Keep the center's lead and the last cover's finish. Let the outer
         // rings start a little earlier to make room for a wider stagger.
-        const span=Math.min(last*94,ring===3?400:360);
+        const span=ring<2?last*94:Math.min(last*110,ring===3?480:440);
         const advance=ring<2?0:span-Math.min(last*56,240);
         const first=ringTimes[ring]-advance;
-        items.forEach(({el,rx,ry,distance},index)=>{
+        // Split each interval between its neighbors, preserving both endpoints.
+        let total=0;
+        items.forEach((item,index)=>{
+          if(index)total+=(items[index-1].weight+item.weight)/2;
+          item.offset=total;
+        });
+        items.forEach(({el,rx,ry,distance,offset})=>{
           // A resize only adds newcomers to the running timeline.
           if(el.style.getPropertyValue('--delay'))return;
           // Let wider gaps in the projected grid take longer to cross,
           // but still separate mirrored covers at the same radius.
-          const order=last?index/last:0;
+          const order=total?offset/total:0;
           const radius=depth?(distance-items[0].distance)/depth:order;
           const start=first+Math.round(span*(.82*order+.18*radius));
           el.style.setProperty('--delay',(start-elapsed)+'ms');

@@ -25,6 +25,7 @@
 }
 :root {
   --paper: #f6efe7;
+  --atlas-accent: #a23c19;
   --ink: #1c1c18;
   --dim: #615f58;
   --line: rgba(33, 30, 20, 0.34);
@@ -2052,7 +2053,6 @@ body.expanded{overflow:hidden}
 
 /* Project atlas */
 .atlas {
-  --atlas-accent: #a23c19;
   --rise: var(--nav);
   position: relative;
   height: max(470px, calc(100svh - var(--nav) - var(--bar)));
@@ -2109,13 +2109,19 @@ html:has(.atlas-full),body:has(.atlas-full) {overflow:hidden}
   transform:scale(var(--zoom)); box-shadow:0 14px 30px #2017091a;
 }
 .atlas-tile.lit>span::after {
-  content:"";position:absolute;inset:-11px;pointer-events:none;
+  content:"";position:absolute;inset:-11px;
+}
+.atlas-tile.lit>span::after, .logo-slot::after {
+  pointer-events:none;
   --mark:linear-gradient(var(--atlas-accent) 0 0);
+  --horizontal:var(--arm,22px) var(--stroke,3px);
+  --vertical:var(--stroke,3px) var(--arm,22px);
   background:
     var(--mark) top left, var(--mark) top right, var(--mark) bottom left, var(--mark) bottom right,
     var(--mark) top left, var(--mark) top right, var(--mark) bottom left, var(--mark) bottom right;
   background-repeat:no-repeat;
-  background-size:22px 3px,22px 3px,22px 3px,22px 3px,3px 22px,3px 22px,3px 22px,3px 22px;
+  background-size:var(--horizontal),var(--horizontal),var(--horizontal),var(--horizontal),
+    var(--vertical),var(--vertical),var(--vertical),var(--vertical);
 }
 .atlas-field:focus-visible {outline:none}
 .atlas-field:focus-visible .lit>span {outline:4px solid var(--atlas-accent); outline-offset:8px;}
@@ -2263,12 +2269,23 @@ body:has(.atlas:hover) #cursor {visibility:hidden;}
   }
   html[data-intro]:not([data-intro="header"]) .ticker-track {animation-play-state:paused;}
   /* One mark travels home. Its empty slot keeps the name and menu in place. */
-  html[data-intro]:not([data-intro="header"]) .logomark {
+  html[data-intro] .logo-slot {--opening-size:clamp(54px,5.2vw,78px);}
+  html[data-intro]:not([data-intro="header"]) .logomark,
+  html[data-intro] .logo-slot::after {
     position:fixed;left:50%;top:50%;translate:-50% -50%;
-    width:clamp(54px,5.2vw,78px);
+    width:var(--opening-size);
     visibility:visible;pointer-events:none;
     animation:mark-settle .35s var(--ease) both;
   }
+  /* The corners stay at the grid origin as the logo leaves. */
+  html:is([data-intro="pending"],[data-intro="logo"],[data-intro="hold"],[data-intro="grid"],[data-intro="travel"]) .logo-slot::after {
+    content:"";aspect-ratio:1;
+    width:calc(var(--opening-size) + 24px);
+    --arm:clamp(10px,1vw,14px);
+    --stroke:2px;
+  }
+  html[data-intro="travel"] .logo-slot::after {animation:frame-out .2s ease-out both;}
+  @keyframes frame-out {from {opacity:1;} to {opacity:0;}}
   html:is([data-intro="travel"],[data-intro="works"],[data-intro="rest"]) .wordmark .logomark {
     animation:mark-home 1.9s cubic-bezier(.42,0,.32,1) both;
   }
