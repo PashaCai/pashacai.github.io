@@ -2239,33 +2239,43 @@ body:has(.atlas:hover) #cursor {visibility:hidden;}
   .atlas-tile>span,.atlas button,.atlas-actions {transition:none;}
 }
 
-/* One opening gesture on the actual atlas, with no overlay blocking input. */
+/* The mark shares the canvas origin and registration marks of the central print. */
 .atlas-entry {display:none;pointer-events:none;}
 @media(prefers-reduced-motion:no-preference){
   .atlas[data-entry] .atlas-entry {
+    --size:clamp(54px,5.2vw,78px);
     display:grid;place-items:center;position:absolute;z-index:1;
     left:50%;top:var(--center-y);transform:translate(-50%,-50%);
-    width:78px;height:64px;
+    width:calc(var(--size) * 1.85);height:calc(var(--size) * 1.52);
     --tick:linear-gradient(var(--atlas-accent) 0 0);
     background:var(--tick) left top,var(--tick) left top,var(--tick) right top,var(--tick) right top,
       var(--tick) left bottom,var(--tick) left bottom,var(--tick) right bottom,var(--tick) right bottom;
-    background-size:10px 1px,1px 10px,10px 1px,1px 10px,10px 1px,1px 10px,10px 1px,1px 10px;
-    background-repeat:no-repeat;
+    background-size:14px 1.5px,1.5px 14px,14px 1.5px,1.5px 14px,14px 1.5px,1.5px 14px,14px 1.5px,1.5px 14px;
+    background-repeat:no-repeat;background-color:var(--paper);
   }
-  .atlas-entry i {width:31px;}
-  .atlas[data-entry="loading"] .atlas-hover {display:none;}
-  .atlas[data-entry="loading"] .atlas-entry {animation:mark-settle .5s var(--ease) both;}
-  .atlas[data-entry="loading"] :is(.atlas-tile,.atlas-head,.atlas-foot,.atlas-actions,#atlas-help,.atlas-tools,.atlas-tabs) {opacity:0;}
-  .atlas[data-entry="loading"]>canvas {opacity:.24;}
-  .atlas[data-entry="reveal"] .atlas-entry {animation:mark-out .29s var(--ease) both;}
-  .atlas[data-entry="reveal"]>canvas {animation:paper-in .65s var(--ease) both;}
-  .atlas[data-entry="reveal"] .atlas-tile {animation:print-in .39s var(--ease) var(--delay,0ms) both;}
-  .atlas[data-entry="reveal"] :is(.atlas-foot,.atlas-actions,#atlas-help,.atlas-tools,.atlas-tabs) {
-    animation:caption-in .35s var(--ease) .33s both;
+  .atlas-entry i {width:var(--size);}
+  .atlas[data-entry="hold"] .atlas-entry {animation:mark-settle .35s var(--ease) both;}
+  .atlas[data-entry="grid"] .atlas-entry {animation:mark-out .49s cubic-bezier(.42,0,.38,1) .52s both;}
+  .atlas:is([data-entry="logo"],[data-entry="works"]) .atlas-entry {visibility:hidden;}
+  .atlas[data-entry]:not([data-entry="works"]) .atlas-tile {opacity:0;pointer-events:none;}
+  .atlas[data-entry]:not([data-entry="works"]) :is(.atlas-foot,.atlas-actions,#atlas-help,.atlas-tools,.atlas-tabs) {
+    visibility:hidden;
   }
-  @keyframes mark-settle {from {opacity:.3;transform:translate(-50%,-50%) scale(.82);}to {opacity:1;transform:translate(-50%,-50%);}}
-  @keyframes mark-out {to {opacity:0;transform:translate(-50%,-50%) scale(1.36);}}
-  @keyframes paper-in {from {opacity:.24;}to {opacity:1;}}
-  @keyframes print-in {from {opacity:0;translate:0 10px;}to {opacity:1;translate:0;}}
+  .atlas[data-entry] .atlas-hover {display:none;}
+  .atlas[data-entry="works"] .atlas-tile {animation:print-in .54s cubic-bezier(.23,.67,.2,1) var(--delay,0ms) both;}
+  .atlas[data-entry="works"] :is(.atlas-foot,.atlas-actions,#atlas-help,.atlas-tools,.atlas-tabs) {
+    animation:caption-in .42s var(--ease) .52s both;
+  }
+  @keyframes mark-settle {
+    from {opacity:.1;transform:translate(-50%,-50%) scale(.9);}
+    to {opacity:1;transform:translate(-50%,-50%);}
+  }
+  @keyframes mark-out {
+    to {opacity:0;transform:translate(-50%,-50%) scale(1.11);}
+  }
+  @keyframes print-in {
+    from {opacity:0;translate:0 9px;}
+    to {opacity:1;translate:0;}
+  }
   @keyframes caption-in {from {opacity:0;translate:0 5px;}to {opacity:1;translate:0;}}
 }

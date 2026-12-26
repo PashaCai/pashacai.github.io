@@ -135,6 +135,7 @@ window.workAtlas = (() => {
     on(window,'scroll',shadeHeader,{passive:true});
     function resize() {
       width=field.clientWidth; height=field.clientHeight;
+      growthPaths=null;
       if (!width||!height) return;
       const ratio=Math.min(window.devicePixelRatio||1,2);
       rise=canvas.clientHeight-height;
@@ -150,8 +151,8 @@ window.workAtlas = (() => {
       const mid=project(0,0).y;
       root.style.setProperty('--center-y',mid+'px');
       const zoom=narrow?Math.min(1.47,width*.82/(dx*5/7)):1.22;
-      const bottom=project(0,.3,1).y-mid;
-      const next=project(0,.7,1).y-mid;
+      const bottom=project(0,.3).y-mid;
+      const next=project(0,.7).y-mid;
       const scale=Math.max(1,Math.min(zoom,(next-62)/bottom));
       root.style.setProperty('--zoom',scale);
       actions.style.top=Math.round(mid+bottom*scale+clamp((next-bottom*scale-44)/2,2,12))+'px';
@@ -159,7 +160,7 @@ window.workAtlas = (() => {
       clearPreview();
       request();
     }
-    function project(u,v,scale=openingScale) {
+    function project(u,v) {
       const rx=u*dx*2/width, ry=v*dy*2/height;
       const z=(1+.14*Math.tanh(ry))/Math.sqrt(1+.29*rx*rx+.255*ry*ry);
       const t=height>width ? .99 : .91;
@@ -170,11 +171,59 @@ window.workAtlas = (() => {
       // Leave room for the current action without stretching the covers.
       const gap=width<1080 ? 28 : 0;
       const f=clamp((v-.30)/.40,0,1);
-      return { x:width*.5+u*dx*z*scale,
-        y:height*.47+(v*dy*ky*t-lift)*scale+gap*(f*f*(3-2*f)-.5) };
+      return { x:width*.5+u*dx*z,
+        y:height*.47+v*dy*ky*t-lift+gap*(f*f*(3-2*f)-.5) };
+    }
+    // Branch from the four grid crossings behind the mark. Both directions
+    // use the same arrival time at each crossing, including on portrait screens.
+    function prepareGrowth(horizontal,from,end,at){
+      const origin=project(0,0);
+      const reachX=u=>Math.min(1,Math.abs(project(u,0).x-origin.x)/origin.x);
+      const reachY=v=>Math.min(1,Math.abs(project(0,v).y-origin.y)/
+        (v<0?origin.y+rise:height-origin.y));
+      const fixed=horizontal ? at-y : at-x;
+      const across=horizontal ? reachY(fixed) : reachX(fixed);
+      const point=i=>horizontal?project(i,fixed):project(fixed,i);
+      const along=horizontal?reachX:reachY;
+      const center=point(0);
+      for(const sign of [-1,1]){
+        const limit=sign<0?-from:end;
+        const joint=horizontal?1/14:1/10;
+        const points=[];
+        // Start at the innermost perpendicular line. Keep the remaining
+        // samples aligned with the resting grid to avoid a snap at the end.
+        for(let sample=0;sample<=limit*8;sample++){
+          const i=sample===0?joint:sample/8;
+          const p=point(sign*i);
+          const arrival=.5*(across+along(sign*i));
+          points.push({...p,at:arrival});
+          if(horizontal ? p.x<0||p.x>width : p.y<-rise||p.y>height)break;
+        }
+        growthPaths.push({points,center});
+      }
+    }
+    function extendGrid(t){
+      for(const {points,center} of growthPaths){
+        let a=points[0];
+        if(a.at>=t)continue;
+        const inward=clamp((t-a.at)/.045,0,1);
+        ctx.moveTo(a.x+(center.x-a.x)*inward,a.y+(center.y-a.y)*inward);
+        ctx.lineTo(a.x,a.y);
+        for(let i=1;i<points.length;i++){
+          const b=points[i];
+          if(b.at>t){
+            const part=(t-a.at)/(b.at-a.at);
+            ctx.lineTo(a.x+(b.x-a.x)*part,a.y+(b.y-a.y)*part);
+            break;
+          }
+          ctx.lineTo(b.x,b.y);
+          a=b;
+        }
+      }
     }
     function grid() {
       ctx.clearRect(0,-rise,width,height+rise);
+      if(entering && growth===0)return;
       ctx.beginPath();
       const halfSpan=rise ? Math.ceil(width*1.25/dx+.6) : cols;
       const above=rise ? Math.ceil((height+2.4*rise)/dy) : rows;
@@ -186,11 +235,17 @@ window.workAtlas = (() => {
           if(i===from)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);
         }
       }
-      for(let i=sx*7;i<=ex*7;i++)line(false,sy,ey,(i+.5)/7);
-      for(let j=sy*5;j<=ey*5;j++)line(true,sx,ex,(j+.5)/5);
+      if(growth===1 || !growthPaths){
+        const plot=growth===1?line:prepareGrowth;
+        if(growth<1)growthPaths=[];
+        for(let i=sx*7;i<=ex*7;i++)plot(false,sy,ey,(i+.5)/7);
+        for(let j=sy*5;j<=ey*5;j++)plot(true,sx,ex,(j+.5)/5);
+      }
+      if(growth<1)extendGrid(growth);
       ctx.lineWidth=.9;
       ctx.strokeStyle='rgba(26,27,25,.24)'; // Former charcoal background, #1a1b19
       ctx.stroke();
+      if(entering)return;
       if(trail.length && !motionOff()){
         ctx.lineWidth=1.7;
         for(const dot of trail){
@@ -224,9 +279,9 @@ window.workAtlas = (() => {
         const key=i+','+j;
         const pos=mod(i+stride*j,pool.length);
         const score=(u*dx/width)**2+(v*dy/height)**2;
-        if(!best.has(pos) || score<best.get(pos).score) best.set(pos,{score,key,a,b,c,d,u,v});
+        if(!best.has(pos) || score<best.get(pos).score) best.set(pos,{score,key,a,b,c,d});
       }
-      for(const [pos,{key,a,b,c,d,u,v}] of best){
+      for(const [pos,{key,a,b,c,d}] of best){
         const p=pool[pos];
         live.add(key);
         let el=mounted.get(key);
@@ -239,7 +294,6 @@ window.workAtlas = (() => {
           el.draggable=false; el.tabIndex=-1;
           el.setAttribute('aria-label',p.title);
           el.dataset.key=key;
-          if(entering)el.style.setProperty('--delay',Math.round(Math.min(315,Math.hypot(u,v)*102))+'ms');
           el.innerHTML=picture(p)+(p.model||p.demo?'<i aria-hidden="true">'+(p.model?cube:play)+'</i>':'');
           mounted.set(key,el);tiles.appendChild(el);
         }
@@ -256,10 +310,10 @@ window.workAtlas = (() => {
     function draw(now){
       raf=0;
       const dt=Math.min(36,now-last||16);last=now;
-      if(entering&&startTime!==null){
-        const progress=clamp((now-startTime)/780,0,1);
-        openingScale=1-.17*(1-progress)**3;
-        if(progress<1)request();else finishEntry();
+      if(gridStart!==null){
+        const p=clamp((now-gridStart)/gridTime,0,1);
+        growth=p*(.36+.64*p*(3-2*p));
+        if(p<1)request();
       }
       if(!drag && goal){
         const step=motionOff()?1:1-Math.exp(-dt/90);
@@ -274,6 +328,7 @@ window.workAtlas = (() => {
         if(trail.length)request();
       }
       grid();paint();
+      if(gridStart!==null && growth===1)showWorks();
     }
 
     function go(i,j){
@@ -313,7 +368,7 @@ window.workAtlas = (() => {
       drag={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,moved:false};
     });
     on(field,'pointermove',e=>{
-      if(!e.isPrimary)return;
+      if(entering || !e.isPrimary)return;
       const rect=field.getBoundingClientRect();
       pointer={u:e.clientX-rect.left,v:e.clientY-rect.top};
       pulse=motionOff()?0:1;
@@ -401,40 +456,63 @@ window.workAtlas = (() => {
       visible=entry.isIntersecting;
       if(visible)request();else{cancelAnimationFrame(raf);raf=0;}
     });
-    // Start with the same mark and grid as the finished view. Only the central sheet
-    // gates the reveal. Gestures, keyboard use and reduced motion bypass it immediately.
-    let entering=false, startTime=null, entryTimer, openingScale=1;
+    // Begin the hold once the logo has decoded. All artwork is fetched in
+    // parallel, so warm image caches cannot shorten the time the mark is visible.
+    const markTime=1650, gridTime=1050;
+    let entering=false, growth=1, growthPaths=null, gridStart=null, entryTimer;
     function finishEntry(){
       if(!entering)return;
       entering=false;
       clearTimeout(entryTimer);
-      openingScale=1;
+      gridStart=growthPaths=null;
+      growth=1;
       delete root.dataset.entry;
       request();
     }
+    function showWorks(){
+      gridStart=growthPaths=null;
+      const ordered=Array.from(mounted.values(),el=>{
+        const [i,j]=el.dataset.key.split(',').map(Number);
+        return {el,ring:Math.hypot(i-x,j-y),angle:Math.atan2(j-y,i-x)};
+      }).sort((a,b)=>a.ring-b.ring || a.angle-b.angle);
+      // Give the first image a clear lead, then tighten the spacing toward the edges.
+      ordered.forEach(({el},i)=>{
+        const fraction=(i-1)/Math.max(1,ordered.length-2);
+        const delay=i===0?0:160+Math.round(640*fraction**.7);
+        el.style.setProperty('--delay',delay+'ms');
+      });
+      root.dataset.entry='works';
+      // Wait for the last visible cover and the controls, not a fixed teardown frame.
+      const animations=root.getAnimations({subtree:true}).filter(a=>
+        a.animationName==='print-in'||a.animationName==='caption-in');
+      Promise.allSettled(animations.map(a=>a.finished)).then(()=>{
+        if(!ac.signal.aborted)finishEntry();
+      });
+    }
     function startEntry(){
       entering=true;
-      openingScale=.83;
-      root.dataset.entry='loading';
-      const began=performance.now();
-      const reveal=()=>{
-        if(!entering || startTime!==null || ac.signal.aborted)return;
-        if(motionOff()){finishEntry();return;}
-        startTime=performance.now();
-        root.dataset.entry='reveal';
-        request();
-      };
+      growth=0;
+      root.dataset.entry='logo';
+      const logo=new Image();
+      logo.src='media/logo.webp';
       const cover=new Image();
       const cell=cells.indexOf(pool[0].id);
       cover.fetchPriority='high';
       cover.src=cell<0?pool[0].image:'media/atlas/folio-'+Math.floor(cell/18)+'.webp';
-      entryTimer=setTimeout(reveal,1250);
-      const ready=()=>{
-        if(!entering || startTime!==null || ac.signal.aborted)return;
+      const hold=()=>{
+        if(!entering||ac.signal.aborted||root.dataset.entry!=='logo')return;
         clearTimeout(entryTimer);
-        entryTimer=setTimeout(reveal,Math.max(0,240-(performance.now()-began)));
+        root.dataset.entry='hold';
+        entryTimer=setTimeout(()=>{
+          if(!entering||ac.signal.aborted)return;
+          if(motionOff()){finishEntry();return;}
+          root.dataset.entry='grid';
+          gridStart=performance.now();
+          request();
+        },markTime);
       };
-      cover.decode().then(ready,ready);
+      entryTimer=setTimeout(hold,650);
+      logo.decode().then(hold,hold);
       for(const type of ['pointerdown','keydown','wheel','touchstart'])
         on(window,type,finishEntry,{capture:true,passive:true,once:true});
       on(window,'scroll',finishEntry,{passive:true,once:true});
