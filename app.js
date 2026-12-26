@@ -431,7 +431,6 @@ function atlasMarkup() {
         <span aria-hidden="true"></span><select aria-label="按作品名跳转"></select>
       </label>
     </div>
-    <div class="atlas-entry" aria-hidden="true"><i class="logomark"></i></div>
     <div class="atlas-hover" aria-hidden="true"></div>
   </section>`;
 }

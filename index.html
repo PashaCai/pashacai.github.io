@@ -25,10 +25,22 @@
     />
     <link rel="preload" href="media/logo.webp" as="image" />
     <link rel="icon" href="media/logo.webp" />
-    <link rel="stylesheet" href="style.css?v=261226bloom" />
+    <script>
+      // Reserve the masthead's space before the first paint, even on a cold load.
+      if ((location.hash.slice(1).split("?")[0] || "/") === "/" &&
+          !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const page = document.documentElement;
+        page.dataset.intro = "pending";
+        document.addEventListener("DOMContentLoaded", () => {
+          if (page.dataset.intro === "pending") delete page.dataset.intro;
+        }, { once: true });
+      }
+    </script>
+    <link rel="stylesheet" href="style.css?v=261226stage" />
   </head>
   <body>
     <a class="skip" href="#main">跳至内容</a>
+    <div class="atlas-entry" aria-hidden="true"><i class="logomark"></i></div>
     <header id="header">
       <div class="ticker">
         <div class="ticker-window"><div class="ticker-track">
@@ -120,7 +132,7 @@
     <i id="cursor" aria-hidden="true"></i>
     <script src="catalog.js?v=261219atlas" defer></script>
     <script src="github.js?v=261215b" defer></script>
-    <script src="atlas.js?v=261226bloom" defer></script>
-    <script src="app.js?v=261226motion" defer></script>
+    <script src="atlas.js?v=261226stage" defer></script>
+    <script src="app.js?v=261226stage" defer></script>
   </body>
 </html>

@@ -51,9 +51,19 @@ window.workAtlas = (() => {
     const preview=root.querySelector('.atlas-hover');
     const touch=matchMedia('(pointer:coarse)');
     let scrollTimer;
+    const sheet=cell=>'media/atlas/folio-'+Math.floor(cell/18)+'.webp';
     const picture=p=>{
       const cell=cells.indexOf(p.id);
-      if(cell!==-1) return '<span style="background-image:url(media/atlas/folio-'+Math.floor(cell/18)+'.webp);background-position:'+
+      if(entering && growth===0){
+        const src=cell<0?p.image:sheet(cell);
+        if(src && !covers.has(src)){
+          const image=new Image();
+          if(p===pool[0])image.fetchPriority='high';
+          image.src=src;
+          covers.set(src,image.decode().catch(()=>{}));
+        }
+      }
+      if(cell!==-1) return '<span style="background-image:url('+sheet(cell)+');background-position:'+
         (cell%6)*20+'% '+(Math.floor(cell/6)%3)*50+'%"></span>';
       if(p.image) return '<span class="cover" style="background-image:url(&quot;'+esc(p.image)+'&quot;)"></span>';
       // The two text-only experiments have no cover image. Use typographic title plates.
@@ -149,7 +159,8 @@ window.workAtlas = (() => {
       rows=Math.ceil(height*.85/dy+.6);
       const narrow=width<700;
       const mid=project(0,0).y;
-      root.style.setProperty('--center-y',mid+'px');
+      // The resting grid leaves room for the header. Start at the viewport center.
+      originOffset=document.documentElement.clientHeight/2-field.getBoundingClientRect().top-mid;
       const zoom=narrow?Math.min(1.47,width*.82/(dx*5/7)):1.22;
       const bottom=project(0,.3).y-mid;
       const next=project(0,.7).y-mid;
@@ -241,7 +252,13 @@ window.workAtlas = (() => {
         for(let i=sx*7;i<=ex*7;i++)plot(false,sy,ey,(i+.5)/7);
         for(let j=sy*5;j<=ey*5;j++)plot(true,sx,ex,(j+.5)/5);
       }
-      if(growth<1)extendGrid(growth);
+      if(growth<1){
+        const t=clamp((growth-.24)/.76,0,1);
+        ctx.save();
+        ctx.translate(0,originOffset*(1-t*t*(3-2*t)));
+        extendGrid(growth);
+        ctx.restore();
+      }
       ctx.lineWidth=.9;
       ctx.strokeStyle='rgba(26,27,25,.24)'; // Former charcoal background, #1a1b19
       ctx.stroke();
@@ -459,18 +476,31 @@ window.workAtlas = (() => {
     // Begin the hold once the logo has decoded. All artwork is fetched in
     // parallel, so warm image caches cannot shorten the time the mark is visible.
     const markTime=1650, gridTime=1050;
-    let entering=false, growth=1, growthPaths=null, gridStart=null, entryTimer;
+    const page=document.documentElement, covers=new Map();
+    let entering=false, growth=1, growthPaths=null, gridStart=null, entryTimer, originOffset=0;
+    function setPhase(phase){
+      root.dataset.entry=page.dataset.intro=phase;
+    }
     function finishEntry(){
       if(!entering)return;
       entering=false;
       clearTimeout(entryTimer);
       gridStart=growthPaths=null;
       growth=1;
+      covers.clear();
       delete root.dataset.entry;
+      delete page.dataset.intro;
       request();
     }
-    function showWorks(){
+    async function showWorks(){
       gridStart=growthPaths=null;
+      // The covers normally decode during the hold and grid. Bound any extra wait.
+      await Promise.race([
+        Promise.all(covers.values()),
+        new Promise(resolve=>{entryTimer=setTimeout(resolve,1250);})
+      ]);
+      if(!entering||ac.signal.aborted)return;
+      clearTimeout(entryTimer);
       const ordered=Array.from(mounted.values(),el=>{
         const [i,j]=el.dataset.key.split(',').map(Number);
         return {el,ring:Math.hypot(i-x,j-y),angle:Math.atan2(j-y,i-x)};
@@ -481,32 +511,31 @@ window.workAtlas = (() => {
         const delay=i===0?0:160+Math.round(640*fraction**.7);
         el.style.setProperty('--delay',delay+'ms');
       });
-      root.dataset.entry='works';
-      // Wait for the last visible cover and the controls, not a fixed teardown frame.
-      const animations=root.getAnimations({subtree:true}).filter(a=>
-        a.animationName==='print-in'||a.animationName==='caption-in');
-      Promise.allSettled(animations.map(a=>a.finished)).then(()=>{
-        if(!ac.signal.aborted)finishEntry();
-      });
+      setPhase('works');
+      // Follow the last actual print animation, including its staggered delay.
+      const prints=root.getAnimations({subtree:true}).filter(a=>a.animationName==='print-in');
+      await Promise.allSettled(prints.map(a=>a.finished));
+      if(!entering||ac.signal.aborted)return;
+      setPhase('header');
+      // Only the masthead itself finishes. The ticker inside it loops indefinitely.
+      const reveal=masthead.getAnimations().find(a=>a.animationName==='masthead-in');
+      if(reveal)await reveal.finished.catch(()=>{});
+      if(!ac.signal.aborted)finishEntry();
     }
     function startEntry(){
       entering=true;
       growth=0;
-      root.dataset.entry='logo';
+      setPhase('logo');
       const logo=new Image();
       logo.src='media/logo.webp';
-      const cover=new Image();
-      const cell=cells.indexOf(pool[0].id);
-      cover.fetchPriority='high';
-      cover.src=cell<0?pool[0].image:'media/atlas/folio-'+Math.floor(cell/18)+'.webp';
       const hold=()=>{
         if(!entering||ac.signal.aborted||root.dataset.entry!=='logo')return;
         clearTimeout(entryTimer);
-        root.dataset.entry='hold';
+        setPhase('hold');
         entryTimer=setTimeout(()=>{
           if(!entering||ac.signal.aborted)return;
           if(motionOff()){finishEntry();return;}
-          root.dataset.entry='grid';
+          setPhase('grid');
           gridStart=performance.now();
           request();
         },markTime);
@@ -530,7 +559,8 @@ window.workAtlas = (() => {
     state.last=state.resume=null;
     observer.observe(field);observer.observe(masthead);visibility.observe(root);
     return ()=>{
-      clearTimeout(scrollTimer);clearTimeout(entryTimer);
+      finishEntry();
+      clearTimeout(scrollTimer);
       if(!state.last){state.x=Math.round(x);state.y=Math.round(y);}
       if(full())toggle();
       masthead.classList.remove('atlas-top');
